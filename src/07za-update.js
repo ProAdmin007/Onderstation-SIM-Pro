@@ -23,7 +23,9 @@ const UPD_DB={open:()=>new Promise((ok,no)=>{const q=indexedDB.open('osz-update'
 UPD.store=UPD_DB;
 // is dit bestand de simulator? (dan mag hij overschreven worden)
 async function isGameFile(h){try{const t=await (await h.getFile()).text();return /OS Zuidwolde/.test(t)&&/BUILD_ID=/.test(t);}catch(e){return false;}}
-async function writeOverGame(html,nb){let h=null;try{h=await UPD.store.get('gameFile');}catch(e){}
+// eerst het bestand (en de toestemming) regelen, pas daarna downloaden: de browser staat het kiesvenster en de toestemmingsvraag
+// alleen toe vlak na een klik, en een download kan langer duren dan die paar seconden
+async function gameHandle(){let h=null;try{h=await UPD.store.get('gameFile');}catch(e){}
   // bewaarde koppeling: toestemming vragen (één klik, of niets als je eerder 'altijd toestaan' koos)
   if(h){let p='prompt';try{p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});}catch(e){p='denied';}
     if(p!=='granted'||!await isGameFile(h))h=null;}
@@ -32,16 +34,17 @@ async function writeOverGame(html,nb){let h=null;try{h=await UPD.store.get('game
     if(await h.requestPermission({mode:'readwrite'})!=='granted')throw new Error('geen toestemming om het bestand te wijzigen');
     if(!await isGameFile(h))throw new Error('dit bestand is niet de simulator – kies de index.html van het spel');
     try{await UPD.store.set('gameFile',h);}catch(e){}}
-  const w=await h.createWritable();await w.write(new Blob([html],{type:'text/html'}));await w.close();
+  return h;}
+async function writeOverGame(h,html,nb){const w=await h.createWritable();await w.write(new Blob([html],{type:'text/html'}));await w.close();
   try{localStorage.setItem('osz-upd-expect',nb);localStorage.setItem('osz-upd-from',BUILD_ID);}catch(e){}UPD.msg='✓ Bijgewerkt – het spel herstart in de nieuwe versie…';renderUpdate();setTimeout(()=>UPD.reload(),700);}
 // de nieuwe index.html ophalen en (Chrome/Edge) over het spel heen schrijven en herstarten; anders als download
-async function installUpdate(url=UPD_HTML){if(UPD.busy)return;UPD.busy=true;UPD.msg='⏳ Nieuwe versie ophalen…';renderUpdate();
-  try{const r=await fetch(url+(url.startsWith('http')?`?t=${Date.now()}`:''),{cache:'no-store'});if(!r.ok)throw new Error('download mislukt ('+r.status+')');const html=await r.text(),nb=(html.match(/BUILD_ID='([0-9a-f]{12})'/)||[])[1];
+async function installUpdate(url=UPD_HTML){if(UPD.busy)return;UPD.busy=true;
+  try{const h=window.showOpenFilePicker?await gameHandle():null;UPD.msg='⏳ Nieuwe versie ophalen…';renderUpdate();const r=await fetch(url+(url.startsWith('http')?`?t=${Date.now()}`:''),{cache:'no-store'});if(!r.ok)throw new Error('download mislukt ('+r.status+')');const html=await r.text(),nb=(html.match(/BUILD_ID='([0-9a-f]{12})'/)||[])[1];
     if(!nb||!/OS Zuidwolde/.test(html))throw new Error('het gedownloade bestand is geen geldige versie');
-    if(window.showOpenFilePicker){await writeOverGame(html,nb);}
+    if(h){await writeOverGame(h,html,nb);}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='index.html';document.body.appendChild(a);a.click();a.remove();
       UPD.msg='✓ <code>index.html</code> is gedownload. Zet hem in de map van het spel (over de oude heen) en open hem: dan start de nieuwe versie. Je opgeslagen spellen blijven bewaard.';}}
-  catch(e){UPD.msg=e.name==='AbortError'?'Installatie geannuleerd.':`⚠ Bijwerken mislukt: ${e.message}`;}
+  catch(e){UPD.msg=e.name==='AbortError'?'Installatie geannuleerd.':e.name==='SecurityError'?'De browser liet het kiesvenster niet toe. Klik nog een keer op <b>Nieuwe versie installeren</b>.':`⚠ Bijwerken mislukt: ${e.message}`;}
   UPD.busy=false;renderUpdate();}
 async function checkUpdate(url=UPD_URL){if(UPD.state==='bezig')return;UPD.state='bezig';renderUpdate();
   try{const r=await fetch(url+(url.startsWith('http')?`?t=${Date.now()}`:''),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const v=await r.json();UPD.remote=v;

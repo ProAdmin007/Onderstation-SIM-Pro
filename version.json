@@ -1,7 +1,8 @@
 {
-  "build": "04bc7c037def",
+  "build": "13f4c849181d",
   "date": "2026-11-27",
   "previous": [
+    "04bc7c037def",
     "0bbf12b32cd0",
     "320a1c771fa1",
     "4e1d5d9c519f",
@@ -216,6 +217,10 @@
     "04bc7c037def": {
       "date": "2026-11-27",
       "text": "Nieuw: drie use cases bovenaan het menu. 1) Kabel verzwaren: overbelaste kopkabel, besluitvenster (flex, verzwaren, tweede kabel), vrijschakelen en aarden, sleuf langs het hele tracé met haspel en graafmachine, resultaat bij de winterpiek. 2) Storing oplossen: van verklikkers tot meetwagen, reparatie en normaliseren. 3) Nieuwe klanten aansluiten: capaciteitscheck op drie MS-stations, LS-kabel leggen, nieuwbouwwijk met bakkerij verrijst en gaat 's avonds aan"
+    },
+    "13f4c849181d": {
+      "date": "2026-11-27",
+      "text": "Update installeren betrouwbaarder: het spel vraagt eerst om het bestand en de toestemming en downloadt daarna, zodat de browser het kiesvenster niet meer kan blokkeren bij een trage verbinding"
     }
   }
 }
