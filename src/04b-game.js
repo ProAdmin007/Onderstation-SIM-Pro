@@ -91,6 +91,7 @@ function restoreTrack(f,on){if(!on){f.unplanned=!SIM.manualFlag;f.wait=0;return;
   if(f.unplanned){const w=f.wait||0;if(w<=15){GAME.stats.fast++;award(40,`${f.id} bliksemsnel hersteld`);}else if(w<=40){GAME.stats.fast++;award(20,`${f.id} snel hersteld`);}f.unplanned=false;}}
 
 function applyMode(id){
+  ucReset();   // netwijzigingen en bouwwerk van een vorige use case terugdraaien
   if(!RESUMING)Object.values(D).forEach(d=>{if(d.lr)d.lr='R';if(d.lrLock)d.lrLock=false;});
   const m=MODES[id]||MODES.free;GAME.mode=MODES[id]?id:'free';const df=DIFFS[GAME.diff]||DIFFS.normaal;
   SIM.t=(params.get('t')?parseFloat(params.get('t')):m.start)*60;GAME.t0=SIM.t;GAME.endT=m.dur?SIM.t+m.dur:null;
@@ -166,7 +167,8 @@ function renderMenu(){
   const card=id=>{const m=MODES[id],b=getBest(id,GAME.diff);return `<button class="mode" data-mode="${id}"><span class="mt">${m.tag}</span><b>${m.name}</b><span class="md">${m.desc}</span>${b?`<span class="mb">Beste: ${b.toLocaleString('nl-NL')} ${MODES[id].les?'':` (${grade(b,id,true)[0]})`}</span>`:''}</button>`;};
   const svs=listSaves(),svHtml=svs.length?`<div class="mh">Verder spelen</div><div class="mgrid">${svs.map(({k,d})=>`<div class="savecard"><button class="mode resume" data-resume="${k}"><span class="mt">💾 ${slotName(k)}</span><b>${MODES[d.mode].name} · ${fmtClock(d.SIM.t)}</b><span class="md">${DIFFS[d.diff].label} · ${SEASONS[d.season].name} · score ${Math.round(d.GAME.score).toLocaleString('nl-NL')}<br>opgeslagen ${new Date(d.at).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></button><button class="mini delsave" data-delsave="${k}" title="Dit opgeslagen spel verwijderen">✕ verwijderen</button></div>`).join('')}</div>`:'';
   $('#menu').innerHTML=svHtml+`<div class="mh">Dienst draaien</div><div class="mgrid">${['free','day','eve'].map(card).join('')}</div>
-    <div class="mh">Leren · begeleide lessen</div><div class="mgrid">${Object.keys(LESSONS).map(card).join('')}</div>
+    <div class="mh">Use cases · van signaal tot resultaat</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>LESSONS[k].uc).map(card).join('')}</div>
+    <div class="mh">Leren · begeleide lessen</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>!LESSONS[k].uc).map(card).join('')}</div>
     <div class="mh">Scenario's</div><div class="mgrid">${['zkh','storm','piek','hitte','winter','blackout','dubbel','aanrijding','cyber','overstroming','zonnepiek','pinksteren','aardonweer','kraan','brand','datacenter','evenement','laadpiek'].map(card).join('')}</div>`;
   menuUpdate();   // updateknop bovenaan het menu
   document.querySelectorAll('#diff button').forEach(b=>b.classList.toggle('on',b.dataset.d===GAME.diff));

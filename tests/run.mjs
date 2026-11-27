@@ -314,6 +314,24 @@ const TESTS = [
       assert(r.aan && r.I > 0 && r.x < 1, `zaklamp ging niet aan: ${JSON.stringify(r)}`);
       assert(!r.naUit && r.I2 === 0, `zaklamp blijft aan na stoppen met rondlopen: ${JSON.stringify(r)}`);
   } },
+  ...['uc1', 'uc2', 'uc3'].map(id => ({ name: `use case ${id}: van begin tot eind doorspelen`, query: `?play=${id}`, async run(p) {
+      const r = await p.evaluate(async () => { T.quiet(); const O = OS, L = O.GAME.lesson, out = [];
+        for (let g = 0; g < 60 && L && !L.done; g++) { const s = L.steps[L.i], i0 = L.i; void s.txt;
+          if (s.next) { O.lessonGo(); continue; }
+          if (O.UC.opts && !O.UC.pick && s.dec) { const bad = O.UC.opts.find(o => o.bad); if (bad) { O.ucAct('pick:' + bad.k); out.push(O.UC.pick ? 'slecht geaccepteerd' : 'slecht geweigerd'); } const b = O.UC.opts.find(o => o.best) || O.UC.opts[0]; O.ucAct('pick:' + b.k); }
+          if (/Foutplaats/.test(s.t)) O.ucAct('meet');
+          for (const [id, v] of (s.acts || (s.act ? [s.act] : []))) { for (const k in O.D) O.D[k].busy = false; O.operate(id, v, { local: false }); }
+          let n = 0; while (L.i === i0 && n < 300) { T.step(1); n++; } if (L.i === i0) { out.push('vast: ' + s.t); break; } }
+        return { done: !!L?.done, out }; });
+      const x = await p.evaluate(id => { const O = OS; return id === 'uc1' ? { rate: O.RING.secs.find(s => s.id === 'F3').rate, ok: O.RING.secs.find(s => s.id === 'F3').load < 0.85, type: O.CABLES.find(c => c.id === 'F3').type }
+        : id === 'uc3' ? { groepen: (O.UC.g || []).length, aan: (O.UC.g || []).every(g => O.EN().has(g.node)), huizen: (O.UC.houses || []).every(h => h.scale.y > 0.99) } : { hersteld: !O.RING.secs.find(s => s.id === 'K23').fault, nop: O.D['MS3-R'].state === 0 }; }, id);
+      assert(r.done && !r.out.some(o => o.startsWith('vast')), `${id} loopt vast: ${JSON.stringify(r)}`);
+      assert(Object.values(x).every(v => v === true || typeof v === 'number' || (typeof v === 'string' && v.includes('630'))), `${id} resultaat klopt niet: ${JSON.stringify(x)}`);
+      if (id === 'uc1') assert(r.out.includes('slecht geweigerd'), 'slechte keuze werd geaccepteerd');
+      // na een nieuw spel is alles weer zoals het was
+      const y = await p.evaluate(() => { const O = OS; O.applyMode('free'); return { rate: O.RING.secs.find(s => s.id === 'F3').rate, groepen: O.LVG.filter(g => /Hoeve|Korenschoof/.test(g.name)).length, sleuf: (O.UC.trenches || []).length }; });
+      assert(y.rate === 400 && y.groepen === 0 && y.sleuf === 0, `niet teruggezet na een nieuw spel: ${JSON.stringify(y)}`);
+  } })),
   { name: 'kabelkelder: trap af en op, lopen in de kelder, leuning en trapwand', query: '?autostart&t=12', async run(p) {
       const r = await p.evaluate(() => { const O = OS, out = {};
         for (const id of ['MS', 'MS20']) { const q = O.ROOMS.find(x => x.id === id), c = q.cellar, h = c.hole, zc = (h[1] + h[3]) / 2;

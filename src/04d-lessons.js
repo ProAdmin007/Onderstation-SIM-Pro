@@ -117,8 +117,8 @@ Object.entries(LESSONS).forEach(([id,l])=>{MODES[id]={scen:true,les:true,name:l.
   obj:()=>[{t:'Les afgerond',check:()=>GAME.lesson&&GAME.lesson.done?'done':null}]};});
 function lessonGo(){const L=GAME.lesson;L.i++;
   if(L.i>=L.steps.length){L.done=true;award(50,'Les afgerond');pushAlarm(`${LESSONS[L.id].name} afgerond!`,'ok');AudioSys.chime();addTimer(1,()=>endGame());renderTasks();return;}
-  const s=L.steps[L.i];s.enter&&s.enter();(s.hl||[]).forEach(id=>READY.set(id,()=>GAME.lesson&&GAME.lesson.steps[GAME.lesson.i]===s));AudioSys.ready();refreshAll();renderTasks();}
+  const s=L.steps[L.i];s.enter&&s.enter();if(s.dec)setTimeout(()=>ucDecOpen(),400);(s.hl||[]).forEach(id=>READY.set(id,()=>GAME.lesson&&GAME.lesson.steps[GAME.lesson.i]===s));AudioSys.ready();refreshAll();renderTasks();}
 function lessonTick(){const L=GAME.lesson;if(!L||L.done||L.i<0)return;const s=L.steps[L.i];if(!s.next&&s.check&&s.check()){award(10,'Lesstap');lessonGo();}}
 function lessonPanel(){const L=GAME.lesson,s=L.steps[Math.min(L.i,L.steps.length-1)];
   return `<div class="les"><div class="les-n">${LESSONS[L.id].name} · stap ${Math.min(L.i+1,L.steps.length)} van ${L.steps.length}</div><div class="les-bar"><i style="width:${Math.round(L.i/L.steps.length*100)}%"></i></div>
-    ${L.done?'<h3>Les afgerond ✓</h3>':`<h3>${s.t}</h3><div class="les-txt">${s.txt}</div>${s.next?'<button class="primary les-next" data-lnext>Verder →</button>':`<div class="les-wait">▶ Voer de handeling uit${s.hl?' – de schakelaar knippert groen':''}…</div>`}`}</div>`;}
+    ${L.done?`<h3>${LESSONS[L.id].uc?'Use case':'Les'} afgerond ✓</h3>`:`<h3>${s.t}</h3><div class="les-txt">${s.txt}</div>${s.next?'<button class="primary les-next" data-lnext>Verder →</button>':`<div class="les-wait">▶ Voer de handeling uit${s.hl?' – de schakelaar knippert groen':''}…</div>`}`}</div>`;}

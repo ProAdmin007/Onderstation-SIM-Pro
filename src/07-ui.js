@@ -152,7 +152,7 @@ function pushAlarm(text,level='info'){if(level==='crit')ALARM_CRIT++;
 let toastT=0;
 function deny(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);AudioSys.deny();}
 function renderTasks(){
-  const body=$('#taskBody'),gh=gameHeader();$('#taskTitle').textContent=GAME.lesson?'Les':GAME.mode==='free'?'Werkopdracht':MODES[GAME.mode].scen?'Scenario':'Dienst & werkopdracht';
+  const body=$('#taskBody'),gh=gameHeader();$('#taskTitle').textContent=GAME.lesson?(MODES[GAME.mode]?.uc?'Use case':'Les'):GAME.mode==='free'?'Werkopdracht':MODES[GAME.mode].scen?'Scenario':'Dienst & werkopdracht';
   if(GAME.lesson){$('#taskCode').textContent='';const h=lessonPanel();if(body._les!==h){body._les=h;body.innerHTML=h;}return;}
   if(!TASK&&!GAME.tasks){$('#taskCode').textContent='';body.innerHTML=gh||'<div class="idle">Geen werkopdrachten in dit scenario.</div>';return;}
   if(!TASK){$('#taskCode').textContent='';body.innerHTML=gh+`<div class="idle">Geen actieve werkopdracht. Houd de installatie in de gaten en reageer op meldingen.<br><br><b style="color:var(--text)">Volgende opdracht</b> rond ${fmtClock(SIM.nextTaskAt)}.</div>`;return;}

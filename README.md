@@ -85,6 +85,11 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
   - Linksboven zie je welk incident er loopt en hoe lang nog. Elk incident ruimt zichzelf op: reparaties, blussen, SCADA weer terug.
   - Heeft na afloop iedereen weer stroom, dan krijg je +100.
 - **Dagdienst** (07–15 u) en **Avonddienst** (15–23 u): een dienst van 8 uur met een dienstrapport, een cijfer (A+ t/m E), sterren, badges en een highscore.
+- **Use cases** (bovenaan in het menu): drie begeleide demo's van signaal tot resultaat, met een groot **besluitvenster** en het werk zichtbaar in 3D:
+  1. *Kabel verzwaren*: de woonwijk groeit (warmtepompen, laadpalen) en de kopkabel F3 zit op een winteravond boven 100%. Je bekijkt de kabel op de kabeltablet en kiest uit flex, verzwaren of een tweede kabel met een nieuw veld (kosten, doorlooptijd, capaciteit). Het werk wordt in het voorjaar uitgevoerd: ring sluiten, vrijschakelen en aarden, en dan graaft de kabelploeg langs het hele tracé, trekt een 3×1×630 Al XLPE-kabel van de haspel en dicht de sleuf (vers asfalt). Daarna weer in bedrijf, en bij de winterpiek zie je het resultaat.
+  2. *Storing oplossen*: een kabelfout in de ring. Verklikkers lezen, isoleren, terugvoeden, de meetwagen laten meten, de graafploeg op de foutplek zien repareren en de ring normaliseren, met de klantminuten en de tijd tot herstel.
+  3. *Nieuwe klanten aansluiten*: 16 all-electric woningen en een bakkerij. Capaciteitscheck op de drie dichtstbijzijnde MS-stations (trafo vóór en na, LS-kabellengte, kosten), de LS-kabel wordt gelegd en de wijk verrijst (bouwbord, hekken, torenkraan). Daarna schakel je de nieuwe LS-velden in en 's avonds branden de lampen in de nieuwe huizen.
+  - Na afloop zet een nieuw spel alles terug (kabel, belasting, nieuwbouw).
 - **Leerscenario's** met uitleg, stap voor stap. De schakelaar die je moet bedienen knippert groen en de les gaat vanzelf verder als je het goed doet:
   1. *Bediening en SCADA*: selecteren, een veld uit- en inschakelen, klantminuten.
   2. *Vrijschakelen en aarden*: de vijf veiligheidsregels volgens de BEI BHS op de kabel van F6, met de rollen installatieverantwoordelijke en werkverantwoordelijke.

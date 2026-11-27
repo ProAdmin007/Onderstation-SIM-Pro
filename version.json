@@ -1,7 +1,13 @@
 {
-  "build": "6e75b0e5634d",
-  "date": "2026-11-21",
+  "build": "04bc7c037def",
+  "date": "2026-11-27",
   "previous": [
+    "0bbf12b32cd0",
+    "320a1c771fa1",
+    "4e1d5d9c519f",
+    "b2aa8323c7d7",
+    "48127655d7c9",
+    "6e75b0e5634d",
     "bf4fb9da6317",
     "0f210798205e",
     "a1167b692676",
@@ -206,6 +212,10 @@
     "6e75b0e5634d": {
       "date": "2026-11-21",
       "text": "Kabels in de kabelkelder liggen nu op een kabelladder op de vloer, met een echte buigradius (0,7 m) en steunrails met klemmen. Trap in de 20 kV-ruimte naar de oostkant. Geen flikkerende vloer meer voor de MS-installatie. Sneller: interieurs en kelders worden alleen getekend als je dichtbij bent, lichtere isolatoren en draden (±20% minder driehoeken)"
+    },
+    "04bc7c037def": {
+      "date": "2026-11-27",
+      "text": "Nieuw: drie use cases bovenaan het menu. 1) Kabel verzwaren: overbelaste kopkabel, besluitvenster (flex, verzwaren, tweede kabel), vrijschakelen en aarden, sleuf langs het hele tracé met haspel en graafmachine, resultaat bij de winterpiek. 2) Storing oplossen: van verklikkers tot meetwagen, reparatie en normaliseren. 3) Nieuwe klanten aansluiten: capaciteitscheck op drie MS-stations, LS-kabel leggen, nieuwbouwwijk met bakkerij verrijst en gaat 's avonds aan"
     }
   }
 }
