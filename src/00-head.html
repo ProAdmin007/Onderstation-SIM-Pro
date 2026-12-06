@@ -349,6 +349,11 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 #lsWin{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#lsWin.hidden{display:none}
 .ls-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}.ls-tabs .on{background:var(--accent);color:#1a1206;border-color:var(--accent)}.ls-tabs .off{border-color:var(--red)}
 #lsWin select{background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit;font-size:12px}#lsWin .bad{color:var(--red)}#lsWin .warnc{color:var(--accent)}
+#explWin{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.7);z-index:65;overflow:auto;padding:20px 0}#explWin.hidden{display:none}#explWin .card.pr{width:min(980px,96vw)}
+.ex-wrap{display:grid;grid-template-columns:210px 1fr;gap:18px;margin-top:8px}.ex-wrap nav{display:flex;flex-direction:column;gap:4px}.ex-wrap nav button{display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;border:1px solid transparent;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.ex-wrap nav button:hover{background:#1a2129}.ex-wrap nav button.on{background:#1d2731;border-color:var(--accent)}.ex-wrap nav span{font-size:16px;width:20px;text-align:center}
+.ex-body{max-height:68vh;overflow:auto;padding-right:6px;font-size:14px;line-height:1.55}.ex-body h2{margin:0 0 10px}.ex-body p{margin:0 0 10px}.ex-body ul,.ex-body ol{margin:0 0 10px;padding-left:20px}.ex-body li{margin-bottom:5px}.ex-tab{width:100%;border-collapse:collapse;margin-bottom:10px}.ex-tab td{padding:6px 8px;border-bottom:1px solid #222b33;vertical-align:top}.ex-tab td:first-child{width:150px;white-space:nowrap}
+.ex-sim{margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent);background:#151c23;border-radius:0 8px 8px 0;font-size:13px}.ex-chain{display:flex;align-items:stretch;gap:3px;margin:4px 0 14px}.ex-node{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 3px;border:1px solid #2c3640;border-radius:10px;background:#161d24}.ex-node span{font-size:22px}.ex-node b{font-size:11.5px;margin-top:2px}.ex-node small{font-size:10px;color:var(--muted);line-height:1.25}.ex-arr{color:var(--accent);font-weight:700;align-self:center;font-size:12px}#lsWin td span{white-space:nowrap}
+@media(max-width:700px){.ex-chain{flex-wrap:wrap}.ex-node{flex:0 0 80px}.ex-wrap{grid-template-columns:1fr}.ex-wrap nav{flex-direction:row;flex-wrap:wrap}}.les-ex{margin-top:8px}.gt-meters{margin-top:6px;padding-top:5px;border-top:1px solid #333a42}.gt-meters table{width:100%;border-collapse:collapse;font-size:11.5px;margin:3px 0}.gt-meters td{padding:1px 3px}.gt-meters small{color:#9aa5b1}#phone .ph-m{font-size:12.5px;margin-left:6px}
 #keys{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#keys.hidden{display:none}
 .keys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px}.keys-grid h4{margin:10px 0 4px;color:var(--accent);font-size:13px}.keys-grid td.kk{white-space:nowrap;width:1%;padding-right:12px}.keys-grid kbd{font-size:11px}
 #kit{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#kit.hidden{display:none}
@@ -442,6 +447,7 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
   <button id="coachBtn" class="tool" title="Begeleiding: wat gebeurt er, waarom, en wat moet je doen"><kbd>U</kbd>Begeleiding</button>
   <button id="recBtn" class="tool" title="Storingsschrijver: stroom en spanning rond elke storing"><kbd>R</kbd>Schrijver</button>
   <button id="lsBtn" class="tool" title="Laagspanning, noodaggregaten en klanten informeren"><kbd>N</kbd>LS</button>
+  <button id="explBtn" class="tool" title="Uitleg: hoe werkt het energiesysteem?"><kbd>J</kbd>Uitleg</button>
   <button id="keysBtn" class="tool" title="Overzicht van alle toetsen"><kbd>H</kbd>Toetsen</button>
   <button id="settingsBtn" class="tool" title="Prestaties, weer en geluid"><kbd>I</kbd>Instellingen</button>
   <button id="assetsBtn" class="tool" title="Conditie en onderhoud van de schakelaars"><kbd>O</kbd>Onderhoud</button>
@@ -463,12 +469,13 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 <div id="assets" class="hidden"></div>
 <div id="kit" class="hidden"></div>
 <div id="keys" class="hidden"></div>
+<div id="explWin" class="hidden"></div>
 <div id="lsWin" class="hidden"></div>
 <div id="recWin" class="hidden"></div>
 <div id="slotWin" class="hidden"></div>
 <div id="gisTab" class="hidden"><div class="gt-bar"><b>📟 Kabeltablet</b><button class="mini" data-gt="out" title="Uitzoomen">−</button><button class="mini" data-gt="in" title="Inzoomen">+</button><button class="mini" id="gtFollow" data-gt="follow" title="Kaart volgt je positie">◎</button><button class="mini" id="gtStyle" data-gt="style">🛰 Luchtfoto</button><button class="mini" data-gt="close" title="Sluiten (G)">✕</button></div>
   <canvas id="gtMap" width="420" height="420"></canvas>
-  <div class="gt-layers"><label><input type="checkbox" data-gl="ms" checked>MS-kabels</label><label><input type="checkbox" data-gl="ls" checked>LS-kabels</label><label><input type="checkbox" data-gl="mof" checked>Moffen</label></div>
+  <div class="gt-layers"><label><input type="checkbox" data-gl="ms" checked>MS-kabels</label><label><input type="checkbox" data-gl="ls" checked>LS-kabels</label><label><input type="checkbox" data-gl="mof" checked>Moffen</label><label><input type="checkbox" data-gl="meter" checked>Slimme meters</label></div>
   <div class="gt-leg"><span><i style="background:#3d9bff"></i>10 kV</span><span><i style="background:#b57cff"></i>20 kV</span><span><i style="background:#f2c94c"></i>LS</span><span><i style="background:#7a828a"></i>spanningsloos</span><span><i style="background:#ff3b3b"></i>storing</span><span><i style="background:#ff9a2a"></i>overbelast</span><span>● mof: <b style="color:#5ccf72">na 2000</b> <b style="color:#f5b335">1985–2000</b> <b style="color:#ff5a4a">vóór 1985</b></span></div>
   <div id="gtInfo"><small>Klik op een kabel voor de gegevens. Slepen schuift de kaart, scrollen zoomt.</small></div></div>
 <div id="coach" class="hidden"></div>

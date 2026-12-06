@@ -45,10 +45,10 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
 | 🏘️ **10 kV-ringen** | Negen MS-stations met normaal-open punten, terugvoeden, **kabeltemperatuur** per sectie en een koppelkabel naar **OS Meppel** van een andere netbeheerder. |
 | 🏠 **Laagspanning** | LS-velden per straat, **kabelkasten** tussen stations, **zonnepanelen** met overspanning, vaste trappen, **noodaggregaten**, alles lokaal of via een monteur. |
 | 👷 **Werkopdrachten** | Onderhoud met optionele **schakelbrief**, werk staken, monteurs met **portofoon**, revisies, **relaistest met testkoffer** en thermografie. |
-| 📞 **Klanten** | Telefoon met klantmeldingen, storingsbandje, **verwachte hersteltijd** doorgeven en prioriteitsklanten bellen. |
+| 📞 **Klanten** | Telefoon met klantmeldingen, storingsbandje, **slimme meters** (last gasp en spanning per adres), **verwachte hersteltijd** doorgeven en prioriteitsklanten bellen. |
 | 📈 **Netbeheer** | **Netcongestie** en flexibel vermogen, belastingprognose, veroudering en preventief onderhoud, beveiligingsinstellingen. |
 | 🗺️ **Kabels en GIS** | Alle kabels fysiek langs de straten met moffen en aanlegjaar: **röntgenblik** in 3D, een **kabeltablet** met kaart of luchtfoto, foutplaats bepalen met de meetwagen en **graafwerk (KLIC)**. |
-| 🎓 **Leren en spelen** | 11 lessen, 18 scenario's, dag- en avonddiensten, vrij spelen met incidenten, score met cijfer, **tijdlijn en herhaling**, opslaan en verder spelen. |
+| 🎓 **Leren en spelen** | **Uitlegkaarten** over het energiesysteem (keten, rollen, netcongestie, flex), 11 lessen, 18 scenario's, dag- en avonddiensten, vrij spelen met incidenten, score met cijfer, **tijdlijn en herhaling**, opslaan en verder spelen. |
 | 🌦️ **Sfeer** | Dag en nacht, vier seizoenen, weer (onweer, sneeuw, mist, hittegolf), ziekenhuis, kassen en kleine afnemers die zichtbaar zonder stroom zitten, **stadsleven** (trein, bus, weekmarkt, voetgangers), buren op straat bij uitval. |
 
 <a id="screenshots"></a>
@@ -156,7 +156,7 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
 | `R` | storingsschrijver | `T` | weer en tijd (echt weer, doorspoelen) |
 | `WASD` / pijltjes | beeld schuiven | dubbelklik | daarheen vliegen |
 | `X` | röntgenblik: kabels in 3D | `G` | kabeltablet (GIS-kaart) |
-| `U` | begeleiding | | |
+| `U` | begeleiding | `J` | uitleg: hoe werkt het energiesysteem |
 | `Ctrl+S` | opslaan | `L` / `M` | labels / geluid |
 
 **Speelsnelheid** (bovenaan): 1× (echte tijd), 10×, **30× (standaard)**, 60× en 300×. Op 30× duurt een dienst van 8 uur 16 minuten en bewegen monteurs, busjes en brandweer op normaal tempo; 60× en 300× zijn om door te spoelen.
@@ -172,7 +172,8 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
 - `K` opent de **testkoffer** tijdens een relaistest
 - `T` opent **weer en tijd** (of klik op het weer in de bovenbalk)
 - `R` opent de **storingsschrijver**
-- `N` opent het **LS-venster**: LS-velden, kabelkasten, noodaggregaten en klanten informeren
+- `N` opent het **LS-venster**: LS-velden, kabelkasten, noodaggregaten, slimme meters en klanten informeren
+- `J` opent de **uitlegkaarten** (ook in het hoofdmenu onder *Achtergrond*, en als knop *Achtergrond* in het lespaneel van sommige lessen en use cases): de elektriciteitsketen, wie wat doet, waarom het net vol zit, oplossingen, flexcontracten, aansluiten, van storing naar herstel en slimme meters
 - **Rondlopen (first person):** druk op `V` of op de knop *Rondlopen*.
   - Je loopt met `WASD`, rent met `Shift` en kijkt rond met de muis.
   - Richt het kruis op een schakelaar: `F` schakelt direct. `E` maakt de cursor vrij (en opent het paneel als je naar een schakelaar kijkt), zodat je ook in het SCADA-schema kunt schakelen. Met nog een keer `E` loop je verder.
@@ -341,7 +342,8 @@ De verwachte belasting op 10 en 20 kV voor de komende 8 uur, met seizoen en het 
 Klanten bellen bij uitval. De telefoon gaat over bovenin beeld; neem op en kies je antwoord:
   - *“Dat is bekend, we werken eraan”* bij uitval die je in SCADA ziet (+5). Meestal hoef je dat niet zelf te zeggen: wie belt uit een gebied dat in SCADA spanningsloos is, krijgt automatisch het **storingsbandje**. Je telefoon gaat dan niet over. Zo heeft het oplossen van de storing voorrang. Elke ±10 minuten zie je een samenvatting (bijvoorbeeld *📼 Storingsbandje: 23 bellers uit MS2, MS3 …*), en het aantal staat in het eindrapport;
   - *“Laat uw installateur kijken”* als alleen één woning zonder stroom zit (+10);
-  - *monteur sturen naar een MS-station* bij een **LS-storing**: een doorgebrande zekering in een laagspanningsveld. Die zie je **niet** in SCADA, alleen via klantmeldingen. Zoek het adres op in het ringschema (welke straat hangt aan welk station) en stuur de monteur naar het goede station (+60 bij snel herstel, −20 bij een verkeerd station). Ook vanuit het stationspaneel kun je een monteur sturen.
+  - *monteur sturen naar een MS-station* bij een **LS-storing**: een doorgebrande zekering in een laagspanningsveld. Die zie je **niet** in SCADA. Na ±1 minuut sturen de **slimme meters** achter de fout een last-gasp melding: die staat in de alarmen en in *Lopende storingen*, en in het LS-venster stuur je met één klik een monteur. Klanten bellen ook. Zoek het adres op in het ringschema (welke straat hangt aan welk station) en stuur de monteur naar het goede station (+60 bij snel herstel, −20 bij een verkeerd station). Ook vanuit het stationspaneel kun je een monteur sturen.
+  - Met **📶 Slimme meter uitlezen** zie je de spanning op de meter van de beller: 0 V bij een storing in het net, gewone spanning als het probleem in de eigen installatie zit, boven 253 V bij klachten over zonnepanelen. Op de kabeltablet (`G`) staan de meters als stipjes langs de LS-kabels, met per adres de spanning in de kabelkaart.
   - Neemt niemand op, dan hangt de klant na ±45 s op (−5). Loopt er een uitval, dan wachten bellers ±2 minuten en kost ophangen geen punten.
 </details>
 
@@ -487,7 +489,7 @@ Het 10 kV-net is **gecompenseerd** (Petersenspoel in het sterpunt van T1 en T3).
 
 - Een scheider (Q1/Q9) schakel je alleen als de vermogenschakelaar (Q0) van hetzelfde veld UIT staat. Doe je dat met de vergrendelingen uit, dan ontstaat er een vlamboog.
 - Sluit een aardschakelaar (Q8) alleen op een spanningsloze lijn.
-- Willekeurige storingen: blikseminslag op een lijn, kabelfouten, LS-storingen (alleen via de telefoon te vinden), transformatortrips (hooguit één keer per trafo per dienst) en af en toe een **railfout**, **koperdiefstal** of **trafobrand** in een MS-station (zie hieronder). Bij een railfout schakelt de railbeveiliging alle velden van één railhelft af; die helft blijft spanningsloos tot de monteur klaar is. Inschakelen op de rail geeft een nieuwe trip.
+- Willekeurige storingen: blikseminslag op een lijn, kabelfouten, LS-storingen (via slimme meters en de telefoon), transformatortrips (hooguit één keer per trafo per dienst) en af en toe een **railfout**, **koperdiefstal** of **trafobrand** in een MS-station (zie hieronder). Bij een railfout schakelt de railbeveiliging alle velden van één railhelft af; die helft blijft spanningsloos tot de monteur klaar is. Inschakelen op de rail geeft een nieuwe trip.
 - **Koperdiefstal in een MS-station:** het inbraakalarm gaat af en een monteur en de politie gaan kijken. Is het aardingskoper gestolen, dan is het station afgezet en niet veilig: niet lokaal schakelen en geen LS-opdrachten tot de aarding hersteld is (±1–1,5 uur); via SCADA mag wel. Soms is er ook een stuk LS-kabel weg en zit een straat zonder stroom.
 - **Brand:** bij elke brand (10 kV-gebouw, datacenter, distributietrafo) stijgen vlammen op als losse vlammentongen die van geelwit via oranje naar donkerrood kleuren. Ze slaan door het dak boven de brandhaard en uit de dichtstbijzijnde deur. Er komt een dikke donkere rookkolom vrij, die tijdens het blussen grijswit wordt, en na het blussen smeult het nog even na. Binnen brandt het bij de brandhaard en hangt de rook onder het plafond. Een flakkerend vuurlicht kleurt de omgeving oranje. De brandweer spuit met de ladderwagen op het dak en gaat waar het veilig kan (het datacenter) met ademlucht naar binnen om te blussen. Na de brand in het datacenter komt een herstelploeg die het opruimt en nieuwe racks en servers plaatst.
 - **Brandende distributietrafo:** de trafozekeringen slaan door, de straten van het station vallen uit en er komen vlammen uit het dak. Politie, storingsploeg en brandweer rijden met sirene en zwaailichten uit. Zodra de politie er is, zet ze de omgeving af: hekken met lint over de straat aan beide kanten (±22 m) en lint rond het station. Verkeer en voetgangers gaan er niet meer in; alleen hulpdiensten. Iedereen houdt afstand: de storingsploeg houdt toezicht vanaf ±16 m, de brandweerwagen staat op ±16 m en de brandweerlieden blussen met **schuim** vanaf ±7 m (je ziet de schuimstraal en een groeiende schuimlaag op en rond het station). De brandweer blust pas als het station én de kabels ernaartoe spanningsloos zijn. Het station zelf is niet bedienbaar, dus open de lastscheiders bij de buren en voed de rest van de ring terug via het normaal-open punt. Spanning terugzetten tijdens het blussen is een veiligheidsincident; doet niemand iets, dan schakelt de storingsdienst na 25 minuten zelf af (−40). Na het blussen mag de ring weer dicht, maar de trafo wordt 2–3 uur vervangen: voed de klanten tot die tijd met een noodaggregaat of via een kabelkast.

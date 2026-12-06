@@ -39,6 +39,7 @@ function renderPhone(){const el=$('#phone');const c=PHONE.cur,w=PHONE.queue.filt
   if(!c){el.className='ring';el.innerHTML=`<span class="ph-i">☎</span><span><b>Inkomend gesprek${w.length>1?` (${w.length})`:''}</b><br>${w[0].who} · ${w[0].addr}</span><button class="primary" data-ph="take">Opnemen</button>`;return;}
   el.className='open';el.innerHTML=`<div class="ph-h">☎ ${c.who}<span>${c.addr}${w.length?` · <b style="color:var(--green)">+${w.length} wachtend</b>`:''}</span></div><div class="ph-q">“${c.say}”</div>
     <div class="ph-a"><label>Monteur sturen naar <select data-ph="st"><option value="">– kies MS-station –</option>${stationOptions()}</select></label><button data-ph="send">Stuur monteur</button></div>
+    <div class="ph-a"><button data-ph="meter" title="Lees op afstand de spanning op de slimme meter van de beller af">📶 Slimme meter uitlezen</button>${c.meter?` <span class="ph-m">${c.meter}</span>`:''}</div>
     <div class="ph-a"><button data-ph="known">“Dat is bekend, we werken eraan”</button><button data-ph="own">“Laat uw installateur kijken”</button></div>
     <div class="ph-n">Tip: klik in het ringschema op een station om te zien welke straten en bedrijven erop zitten.</div>`;}
 // antwoord op het lopende gesprek
@@ -53,7 +54,7 @@ function phoneAnswer(choice,st){const c=PHONE.cur;if(!c)return;PHONE.queue=PHONE
 function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;
   pushAlarm(`Monteur onderweg naar ${s.id} ${s.name} voor een LS-storing${c?` (melding ${c.addr})`:''}`,'op');
   const v=VIEWS[s.id];if(v)crewDispatch({box:v.box,n:1,say:`LS-storing zoeken ${s.id}`,from:V3(s.pos[0]+6,0,s.pos[1]-8),until:()=>SIM.t>t0+rep+2});
-  const t0=SIM.t,rep=rnd(14,22);
+  const t0=SIM.t,rep=rnd(14,22);s.groups.forEach(g=>{if(g.lvf)g.lvf.disp=true;});
   addTimer(rep,()=>{const g=s.groups.find(x=>x.lvf);
     if(!EN.has(s.node)&&!g){award(-10,'Monteur voor niets gestuurd');return pushAlarm(`Monteur bij ${s.id}: het hele station is spanningsloos – de storing zit in het MS-net, niet in de LS`,'warn');}
     if(!g){PHONE.stats.bad++;award(-20,'Monteur naar verkeerd station');return pushAlarm(`Monteur bij ${s.id}: alle LS-velden in orde – hier zit de storing niet`,'warn');}
@@ -61,4 +62,5 @@ function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)ret
     readyNotice(`Monteur bij ${s.id}: doorgebrande zekering in LS-veld ${g.id} (${g.name}) vervangen – ${n} klanten weer aan`,null);});}
 $('#phone').addEventListener('click',e=>{const b=e.target.closest('button[data-ph]');if(!b)return;const a=b.dataset.ph;
   if(a==='take'){PHONE.cur=PHONE.queue[0];renderPhone();return;}
+  if(a==='meter'){if(PHONE.cur){PHONE.cur.meter=meterRead(PHONE.cur);renderPhone();}return;}
   if(a==='send'){const st=$('#phone [data-ph="st"]').value;if(!st)return deny('Kies eerst een MS-station');phoneAnswer('send',st);}else phoneAnswer(a);});

@@ -263,7 +263,7 @@ const TESTS = [
       assert(r.n === 33 && r.piek > 10 && r.cap > 30, `prognose klopt niet: ${JSON.stringify(r)}`);
       assert(r.ok && r.warn, `advies klopt niet: ${JSON.stringify(r)}`);
   } },
-  { name: 'telefoon: LS-storing alleen via klantmeldingen te vinden', query: '?autostart&t=11', async run(p) {
+  { name: 'telefoon: LS-storing via klantmeldingen naar het juiste station', query: '?autostart&t=11', async run(p) {
       const r = await p.evaluate(async () => { T.quiet(); const O = OS, P = O.PHONE; O.SIM.paused = false; T.step(0.3);
         const g = O.LVG.find(x => x.id === 'MS1-G2'); O.lvFault('MS1-G2'); T.step(0.2); const off0 = O.SIM.off, scada = O.EN().has(g.node);
         for (let k = 0; k < 40 && !P.queue.length; k++) T.step(0.5);
@@ -273,6 +273,31 @@ const TESTS = [
       assert(r.off0 > 50 && r.scada, `LS-storing niet stil of zonder uitval: ${JSON.stringify(r)}`);
       assert(r.gebeld && /Lindehof/.test(r.adres), `geen klant gebeld vanaf de Lindehof: ${JSON.stringify(r)}`);
       assert(r.fout && r.opgelost, `verkeerd/juist station klopt niet: ${JSON.stringify(r)}`);
+  } },
+  { name: 'slimme meters: last gasp, spanning per adres, meter uitlezen en monteur sturen', query: '?autostart&t=11', async run(p) {
+      const r = await p.evaluate(async () => { T.quiet(); const O = OS; O.SIM.paused = false; T.step(0.3);
+        const g = O.LVG.find(x => x.id === 'MS1-G2'), ms = O.meters(g), us = ms.map(m => O.meterU(g, m));
+        const normaal = ms.length >= 5 && us.every(u => u > 207 && u < 253), oplopend = ms.every((m, i) => !i || m.f > ms[i - 1].f);
+        O.lvFault('MS1-G2'); T.step(0.3); const tevroeg = !g.lvf.gasp;
+        T.step(1.5); const gasp = !!g.lvf.gasp, inLijst = O.activeFaults().some(f => f.key === 'mgMS1-G2');
+        const dood = ms.filter(m => O.meterU(g, m) === 0), eind = dood.every(m => m.f > 1 - g.lvf.frac);
+        const leesLv = O.meterRead({ g, kind: 'lv' }), leesHuis = O.meterRead({ g: O.LVG.find(x => x.id === 'MS3-G1'), kind: 'house' });
+        O.openLS('MS1'); const knop = !!document.querySelector('#lsWin [data-lsf="MS1"]'); document.querySelector('#lsWin [data-lsf="MS1"]')?.click();
+        const onderweg = !!g.lvf.disp; O.closeLS?.(); T.step(25);
+        return { normaal, oplopend, tevroeg, gasp, inLijst, dood: dood.length, n: ms.length, eind, leesLv, leesHuis, knop, onderweg, opgelost: !g.lvf, weg: !O.activeFaults().some(f => f.key === 'mgMS1-G2') }; });
+      assert(r.normaal && r.oplopend, `meters niet normaal: ${JSON.stringify(r)}`);
+      assert(r.tevroeg && r.gasp && r.inLijst, `last gasp niet na ±1 min of niet in Lopende storingen: ${JSON.stringify(r)}`);
+      assert(r.dood > 0 && r.dood < r.n && r.eind, `alleen meters achter de fout horen 0 V te zien: ${JSON.stringify(r)}`);
+      assert(/0 V/.test(r.leesLv) && /gewoon spanning/.test(r.leesHuis), `meter uitlezen klopt niet: ${JSON.stringify(r)}`);
+      assert(r.knop && r.onderweg && r.opgelost && r.weg, `monteur via het LS-venster werkt niet: ${JSON.stringify(r)}`);
+  } },
+  { name: 'uitlegkaarten: alle kaarten openen, knop en toets J', query: '?autostart&t=11', async run(p) {
+      const r = await p.evaluate(async () => { const O = OS, ok = [];
+        for (const k of O.EXPL_ORDER) { O.openExpl(k); ok.push(document.querySelector('#explWin h2').textContent.includes(O.EXPL[k].t) && document.querySelector('#explWin .ex-sim') != null); }
+        const open = O.explOpen(); document.querySelector('#explWin [data-eclose]').click(); const dicht = !O.explOpen();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'j' })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'j' })); const toets = O.explOpen(); O.closeExpl();
+        return { ok, open, dicht, toets, knop: !!document.querySelector('#explBtn') }; });
+      assert(r.ok.every(Boolean) && r.open && r.dicht && r.toets && r.knop, `uitlegkaarten: ${JSON.stringify(r)}`);
   } },
   { name: 'telefoon: bij een uitval vangt het storingsbandje de bellers op', query: '?autostart&t=11', async run(p) {
       const r = await p.evaluate(async () => { T.quiet(); const O = OS, P = O.PHONE; O.SIM.paused = false; T.step(0.3);

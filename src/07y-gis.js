@@ -123,7 +123,7 @@ function gisToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show')
 
 // ---- kabeltablet (G): kaart rond je positie; GIS-stijl of luchtfoto
 const TAB_ZMAX=20;   // maximaal 20 pixels per meter: dan zie je de stroken in het tracé
-const TAB={on:false,style:'gis',zoom:1.6,follow:true,cx:0,cz:100,sel:null,aerial:null,layers:{ms:true,ls:true,mof:true}};
+const TAB={on:false,style:'gis',zoom:1.6,follow:true,cx:0,cz:100,sel:null,aerial:null,layers:{ms:true,ls:true,mof:true,meter:true}};
 const gisOpen=()=>TAB.on;
 function openTablet(){if(TAB.on)return;TAB.on=true;TAB.follow=true;$('#gisTab').classList.remove('hidden');TAB.zoom=Math.max(TAB.zoom,FP.on?2.2:1.6);renderTabletChrome();refreshInfo();drawTablet();}
 function closeTablet(){TAB.on=false;$('#gisTab').classList.add('hidden');}
@@ -163,7 +163,7 @@ function drawTablet(){if(!TAB.on)return;const cv=$('#gtMap'),g=cv.getContext('2d
     g.strokeStyle=cableCol(c,st);g.lineWidth=w;g.setLineDash(st==='uit'||st==='open'?[6,4]:[]);g.globalAlpha=st==='fout'&&(performance.now()%900)<450?0.35:1;g.stroke();g.globalAlpha=1;}
   g.setLineDash([]);
   if(TAB.layers.mof&&s>0.8)for(const c of CABLES){if(!cableVisible(c))continue;for(const m of c.moffen){const [a,b]=tabXY(m.x,m.z,cv);if(a<-5||b<-5||a>W+5||b>H+5)continue;g.fillStyle=mofCol(m.year);g.strokeStyle='#222';g.lineWidth=1;g.beginPath();g.arc(a,b,3.2,0,7);g.fill();g.stroke();}}
-  gisDrawExtra(g,cv);
+  gisDrawExtra(g,cv);meterDraw(g,cv);
   if(s>=2.6){g.font='10px Arial';g.textAlign='center';g.fillStyle='rgba(70,76,84,0.85)';for(const [k,t] of TRACES){const [i,j]=k.split('-').map(Number),a=GIS_NET.nodes[i],b=GIS_NET.nodes[j],[px,py]=tabXY((a.x+b.x)/2,(a.z+b.z)/2,cv);if(px>0&&py>0&&px<W&&py<H)g.fillText(t,px,py+3);}}
   if(s>=2){const [mx,mz]=tabWorld(W/2,H/2,cv);g.font='bold 10px Arial';g.textAlign='left';for(const c of CABLES){if(c.far||!cableVisible(c))continue;const p=cableDist(c,mx,mz),[px,py]=tabXY(p.x,p.z,cv);if(px<4||py<10||px>W-40||py>H-4)continue;
     const w=g.measureText(c.nr).width+6;g.fillStyle='rgba(255,255,255,0.88)';g.fillRect(px+4,py-11,w,13);g.fillStyle=cableCol(c);g.fillText(c.nr,px+7,py-1);}}
@@ -187,7 +187,7 @@ function cableCard(c,d){const st=cableState(c),old=c.moffen.reduce((a,m)=>Math.m
   const I=c.kind==='ring'?c.sec.I:c.kind==='feeder'?c.f.I:null;
   return `<div class="gt-card"><b style="color:${cableCol(c,st)}">■</b> <b>${c.name}</b>${d!=null?` <small>· ${d.toFixed(1).replace('.',',')} m van je af</small>`:''}<br>
     <small>Kabelnr. <b>${c.nr}</b>${c.traces?.length?` · tracé ${c.traces.slice(0,5).join(', ')}${c.traces.length>5?' …':''}`:''}<br>${c.type} · aangelegd ${c.year} · ${c.far?'tracé loopt het kaartbeeld uit':fmtLen(c.len)} · ${c.moffen.length} mof${c.moffen.length===1?'':'fen'}${c.moffen.length?` (oudste ${old})`:''}<br>
-    Status: <b>${stTxt}</b>${I!=null&&st==='aan'?` · ${Math.round(I)} A`:''}</small>${gisCardExtra(c)}</div>`;}
+    Status: <b>${stTxt}</b>${I!=null&&st==='aan'?` · ${Math.round(I)} A`:''}</small>${gisCardExtra(c)}${meterCard(c)}</div>`;}
 function renderTabletChrome(){$('#gtStyle').textContent=TAB.style==='gis'?'🛰 Luchtfoto':'🗺 Kaart';$('#gtFollow').classList.toggle('on',TAB.follow);
   $('#gisTab').classList.toggle('fp',FP.on);for(const k in TAB.layers){const b=$(`#gisTab [data-gl="${k}"]`);if(b)b.checked=TAB.layers[k];}}
 // bediening van de tablet: knoppen, lagen, slepen (overzicht), scrollen om te zoomen, klik op een kabel

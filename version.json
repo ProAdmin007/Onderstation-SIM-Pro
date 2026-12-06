@@ -1,7 +1,9 @@
 {
-  "build": "13f4c849181d",
-  "date": "2026-11-27",
+  "build": "d5f906ac2a98",
+  "date": "2026-12-06",
   "previous": [
+    "9c1ae0480bb0",
+    "13f4c849181d",
     "04bc7c037def",
     "0bbf12b32cd0",
     "320a1c771fa1",
@@ -221,6 +223,10 @@
     "13f4c849181d": {
       "date": "2026-11-27",
       "text": "Roadmap: E7 tweespelermodus (bedrijfsvoerder en monteur samen, elk op een eigen pc)"
+    },
+    "d5f906ac2a98": {
+      "date": "2026-12-06",
+      "text": "Slimme meters: last-gasp meldingen bij LS-storingen, spanning per adres op de kabeltablet en meter uitlezen aan de telefoon. Uitlegkaarten (toets J): keten, rollen, netcongestie, oplossingen, flex, aansluiten, storing en slimme meters"
     }
   }
 }

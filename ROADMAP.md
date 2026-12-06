@@ -20,7 +20,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 
 | # | Onderwerp | Spoor | Omvang | Status |
 |---|---|---|---|---|
-| A1 | Slimme meters: storingen en spanning per adres | OSE | klein | ⏳ gepland |
+| A1 | Slimme meters: storingen en spanning per adres | OSE | klein | ✅ klaar |
 | A2 | Distributieautomatisering (FLISR) | OSE | middel | ⏳ gepland |
 | A3 | Nieuwe storingen: nulbreuk, koperdiefstal, brandende trafo | OSE | klein | 🔄 deels klaar: koperdiefstal en trafobrand ✅, nulbreuk gepland |
 | A4 | Werkvergunningen en rollen (BEI BHS en BEI LS) | OSE | middel | ⏳ gepland |
@@ -67,7 +67,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 | G4 | Systeemintegratie: e-boiler, warmtenet en elektrolyser als flexibele afnemer | systeem | middel | ⏳ gepland |
 | G5 | Gereguleerde netbeheerder: investeringsplan en tarieven | AM | middel | ⏳ gepland |
 | G6 | Ruimte, draagvlak en doorlooptijd bij netuitbreiding | AM | middel | ⏳ gepland |
-| G7 | Uitlegkaarten: hoe werkt het energiesysteem? | opleiding | klein | ⏳ gepland |
+| G7 | Uitlegkaarten: hoe werkt het energiesysteem? | opleiding | klein | ✅ klaar |
 
 ---
 
@@ -76,6 +76,8 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 Bouwt voort op wat er al is: SCADA, de 10 kV-ringen, laagspanning, monteurs met busjes, de kabeltablet en het graafwerk.
 
 ### A1. Slimme meters
+
+> ✅ **Klaar:** last-gasp meldingen in de alarmen en Lopende storingen, monteur sturen vanuit het LS-venster, meters met spanning per adres op de kabeltablet en meter uitlezen aan de telefoon (07zd-meters.js).
 
 LS-storingen komen nu alleen via de telefoon binnen. Met slimme meters krijg je een **"last gasp"-melding** zodra een straat zonder stroom valt, zichtbaar op de kabeltablet en in *Lopende storingen*. Ook de **spanning per adres** is af te lezen, wat helpt bij overspanning door zonnepanelen. De telefoon blijft voor wat de meters niet zien, zoals een enkele woning met een kapotte hoofdzekering.
 
@@ -472,6 +474,8 @@ In het spel een afnemer die je kunt inzetten als het 20 kV-net vol zit met zonne
 - **In het spel:** bij een groot project in B1 kies je een locatie (ruimte, kosten, draagvlak), en de aanleg kost speeltijd. Ondertussen moet je het met flex en omschakelen doen.
 
 ### G7. Uitlegkaarten
+
+> ✅ **Klaar:** acht kaarten (toets J, hoofdmenu, en een knop Achtergrond in het lespaneel van les 3, 8 en 11 en de drie use cases) in 07ze-uitleg.js.
 
 Een kort, eigen uitlegvenster in het spel. Het legt uit hoe de keten loopt (opwekking, transport, distributie, afnemer) en wie welke rol heeft (netbeheerder, leverancier, BRP, aggregator, ACM). Ook vertelt het waarom er netcongestie is en welke oplossingen er zijn (verzwaren, flex, slimmer aansluiten, energie-opslag). Het venster opent vanuit de lessen en use cases als achtergrond bij de stap die je doet. Geschikt voor nieuwe medewerkers en voor de demo aan het management.
 

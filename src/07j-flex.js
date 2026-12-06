@@ -25,7 +25,7 @@ function renderFlex(){if(!flexOpen())return;const pct=v=>Math.round(v*100)+'%',c
   const af=FLEX.filter(f=>f.type==='afroep'),opt=(v,l,sel)=>`<option value="${v}"${sel?' selected':''}>${l}</option>`;
   const calls=af.flatMap(f=>f.calls.map((c,i)=>({f,c,i}))).sort((a,b)=>a.c.from-b.c.from).map(({f,c,i})=>{const st=t>=c.to?'afgerond':t>=c.from?'<span class="ok">actief</span>':t>c.from-FLEX_LEAD?'vast (binnen afroeptermijn)':`gepland · <button class="mini" data-fcancel="${f.id}:${i}">annuleren</button>`;
     return `<tr><td><b>${f.name}</b></td><td class="pv">${fmtClock(c.from)}–${fmtClock(c.to)}</td><td class="pv">−${Math.round(c.frac*f.max*100)}%</td><td>${st}</td></tr>`;}).join('');
-  $('#flex').innerHTML=`<div class="card pr"><div class="eyebrow">Netcongestie · congestiemanagement</div><h2>Flexcontracten</h2>
+  $('#flex').innerHTML=`<div class="card pr"><div class="eyebrow">Netcongestie · congestiemanagement</div><h2>Flexcontracten <button class="mini" data-expl="flex" title="Uitleg over de contractvormen">📖 Uitleg</button></h2>
     <p class="bf-desc">Zit een kabel of transformator straks aan zijn grens? Kijk op het tabblad <b>Prognose</b> en <b>roep tijdig af</b>: een CSC-afroep moet minstens ${FLEX_LEAD/60} uur vooraf (in het echt de dag ervoor, bij Enexis vóór 07:00) en is het goedkoopst. Te laat? Dan kan alleen nog <b>intraday</b> (redispatch): actief na ±${FLEX_DELAY} min, maar voor het dubbele tarief. Blokstroom en non-firm werken vanzelf. Kosten gaan van je score af (1 punt per € 100).</p>
     <div class="mh">Zwaarst belaste netdelen</div><div class="cgs">${cg}</div>
     <div class="mh">CSC-afroep plannen</div>

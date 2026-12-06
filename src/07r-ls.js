@@ -57,10 +57,10 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
   const vcls=g=>!g.U?'dl':g.U>U_MAX||g.U<U_MIN?'bad':g.U>248||g.U<212?'warnc':'';
   const tabs=RING.stations.map(x=>`<button class="mini ${x.id===lsSt?'on':''} ${stationLive(x)?'':'off'}" data-lst="${x.id}">${x.id}${stationLive(x)?'':' ⚠'}${x.gs?' ◆':''}</button>`).join('');
   const grows=s.groups.map((g,j)=>{const d=D[g.id],o=pend(o=>o.kind==='sw'&&o.args.id===g.id);
-    return `<tr><td><b>G${j+1}</b><span>${g.name}</span></td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
-      <td class="pv ${vcls(g)}">${g.U?Math.round(g.U)+' V':'—'}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
+    return `<tr><td><b>G${j+1}</b><span>${g.name}</span>${g.lvf?.gasp?`<span class="bad">📶 last gasp: ${g.lvf.gn} meters zonder spanning</span>`:''}</td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
+      <td class="pv ${vcls(g)}">${g.U?Math.round(g.U)+' V':'—'}${(r=>r&&r[1]-r[0]>=2?`<span>meters ${r[0]}–${r[1]} V</span>`:'')(meterRange(g))}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
       <td>${d.state?'<b style="color:var(--green)">IN</b>':'<b class="dl">UIT</b>'}${g.backfed&&s.gs?' <span class="warnc">◆</span>':''}</td>
-      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}</td></tr>`;}).join('');
+      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}${g.lvf?.gasp?(g.lvf.disp?' <span class="warnc">storingsmonteur onderweg</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: storing zoeken</button>`):''}</td></tr>`;}).join('');
   const links=LS_LINKS.filter(d=>D[d.a].bay===s.id||D[d.b].bay===s.id).map(d=>{const o=pend(o=>o.kind==='sw'&&o.args.id===d.id);
     return `<tr><td><b>${d.id}</b><span>${d.a} ↔ ${d.b}</span></td><td class="pv">${d.state?`${Math.round((d.load||0)*280)} / 280 kW`:'open'}</td>
       <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${d.id}:${d.state?0:1}">Monteur: ${d.state?'open':'dicht'}</button>`}</td></tr>`;}).join('');
@@ -84,11 +84,12 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
     <p class="bf-desc">⚡ ${gsHtml}</p>
     <div class="eyebrow" style="margin-top:12px">Klanten informeren</div>
     <table>${comm}</table><p class="bf-desc">Prioriteitsklanten zonder stroom: ${prioHtml}</p>
-    <p class="bf-desc dl">Een kabelkast mag alleen dicht als één kant spanningsloos is én het LS-veld aan die kant open staat. Een aggregaat voedt alleen de LS-velden die IN staan – houd het onder 2 × 1600 kVA. Alle huizen van één station passen altijd; met bedrijven erbij soms niet.</p>
+    <p class="bf-desc dl">Een kabelkast mag alleen dicht als één kant spanningsloos is én het LS-veld aan die kant open staat. Een aggregaat voedt alleen de LS-velden die IN staan – houd het onder 2 × 1600 kVA. Alle huizen van één station passen altijd; met bedrijven erbij soms niet. <button class="mini" data-expl="meter">📖 Slimme meters</button></p>
     <div class="rep-btns"><button class="primary" data-lsclose>Sluiten <kbd>N</kbd></button></div></div>`;}
 $('#lsWin').addEventListener('click',e=>{if(e.target.closest('[data-lsclose]')||e.target.id==='lsWin')return closeLS();
   const t=e.target.closest('[data-lst]');if(t){lsSt=t.dataset.lst;return renderLS();}
   const sw=e.target.closest('[data-lsw]');if(sw){const [id,v]=sw.dataset.lsw.split(':');lsSwitchOrder(id,+v);return renderLS();}
+  const lf=e.target.closest('[data-lsf]');if(lf){meterDispatch(lf.dataset.lsf);return renderLS();}
   const p=e.target.closest('[data-prio]');if(p){callPrio(CONS.find(c=>c.id===p.dataset.prio));return renderLS();}
   const a=e.target.closest('[data-lsa]');if(!a||a.disabled)return;const s=RING.stations.find(x=>x.id===lsSt),k=a.dataset.lsa;
   if(k==='gs')gsSend(s);else if(k==='gsoff')gsOff(s);else if(k==='gsrestart')gsRestart(s);else if(k.startsWith('tap'))tapOrder(s,+k.slice(3));renderLS();});

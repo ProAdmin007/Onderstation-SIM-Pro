@@ -349,6 +349,11 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 #lsWin{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#lsWin.hidden{display:none}
 .ls-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}.ls-tabs .on{background:var(--accent);color:#1a1206;border-color:var(--accent)}.ls-tabs .off{border-color:var(--red)}
 #lsWin select{background:#0b0f14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit;font-size:12px}#lsWin .bad{color:var(--red)}#lsWin .warnc{color:var(--accent)}
+#explWin{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.7);z-index:65;overflow:auto;padding:20px 0}#explWin.hidden{display:none}#explWin .card.pr{width:min(980px,96vw)}
+.ex-wrap{display:grid;grid-template-columns:210px 1fr;gap:18px;margin-top:8px}.ex-wrap nav{display:flex;flex-direction:column;gap:4px}.ex-wrap nav button{display:flex;gap:8px;align-items:center;text-align:left;padding:7px 10px;border:1px solid transparent;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.ex-wrap nav button:hover{background:#1a2129}.ex-wrap nav button.on{background:#1d2731;border-color:var(--accent)}.ex-wrap nav span{font-size:16px;width:20px;text-align:center}
+.ex-body{max-height:68vh;overflow:auto;padding-right:6px;font-size:14px;line-height:1.55}.ex-body h2{margin:0 0 10px}.ex-body p{margin:0 0 10px}.ex-body ul,.ex-body ol{margin:0 0 10px;padding-left:20px}.ex-body li{margin-bottom:5px}.ex-tab{width:100%;border-collapse:collapse;margin-bottom:10px}.ex-tab td{padding:6px 8px;border-bottom:1px solid #222b33;vertical-align:top}.ex-tab td:first-child{width:150px;white-space:nowrap}
+.ex-sim{margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent);background:#151c23;border-radius:0 8px 8px 0;font-size:13px}.ex-chain{display:flex;align-items:stretch;gap:3px;margin:4px 0 14px}.ex-node{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 3px;border:1px solid #2c3640;border-radius:10px;background:#161d24}.ex-node span{font-size:22px}.ex-node b{font-size:11.5px;margin-top:2px}.ex-node small{font-size:10px;color:var(--muted);line-height:1.25}.ex-arr{color:var(--accent);font-weight:700;align-self:center;font-size:12px}#lsWin td span{white-space:nowrap}
+@media(max-width:700px){.ex-chain{flex-wrap:wrap}.ex-node{flex:0 0 80px}.ex-wrap{grid-template-columns:1fr}.ex-wrap nav{flex-direction:row;flex-wrap:wrap}}.les-ex{margin-top:8px}.gt-meters{margin-top:6px;padding-top:5px;border-top:1px solid #333a42}.gt-meters table{width:100%;border-collapse:collapse;font-size:11.5px;margin:3px 0}.gt-meters td{padding:1px 3px}.gt-meters small{color:#9aa5b1}#phone .ph-m{font-size:12.5px;margin-left:6px}
 #keys{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#keys.hidden{display:none}
 .keys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px}.keys-grid h4{margin:10px 0 4px;color:var(--accent);font-size:13px}.keys-grid td.kk{white-space:nowrap;width:1%;padding-right:12px}.keys-grid kbd{font-size:11px}
 #kit{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,12,.66);z-index:12;overflow:auto;padding:20px 0}#kit.hidden{display:none}
@@ -442,6 +447,7 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
   <button id="coachBtn" class="tool" title="Begeleiding: wat gebeurt er, waarom, en wat moet je doen"><kbd>U</kbd>Begeleiding</button>
   <button id="recBtn" class="tool" title="Storingsschrijver: stroom en spanning rond elke storing"><kbd>R</kbd>Schrijver</button>
   <button id="lsBtn" class="tool" title="Laagspanning, noodaggregaten en klanten informeren"><kbd>N</kbd>LS</button>
+  <button id="explBtn" class="tool" title="Uitleg: hoe werkt het energiesysteem?"><kbd>J</kbd>Uitleg</button>
   <button id="keysBtn" class="tool" title="Overzicht van alle toetsen"><kbd>H</kbd>Toetsen</button>
   <button id="settingsBtn" class="tool" title="Prestaties, weer en geluid"><kbd>I</kbd>Instellingen</button>
   <button id="assetsBtn" class="tool" title="Conditie en onderhoud van de schakelaars"><kbd>O</kbd>Onderhoud</button>
@@ -463,12 +469,13 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 <div id="assets" class="hidden"></div>
 <div id="kit" class="hidden"></div>
 <div id="keys" class="hidden"></div>
+<div id="explWin" class="hidden"></div>
 <div id="lsWin" class="hidden"></div>
 <div id="recWin" class="hidden"></div>
 <div id="slotWin" class="hidden"></div>
 <div id="gisTab" class="hidden"><div class="gt-bar"><b>📟 Kabeltablet</b><button class="mini" data-gt="out" title="Uitzoomen">−</button><button class="mini" data-gt="in" title="Inzoomen">+</button><button class="mini" id="gtFollow" data-gt="follow" title="Kaart volgt je positie">◎</button><button class="mini" id="gtStyle" data-gt="style">🛰 Luchtfoto</button><button class="mini" data-gt="close" title="Sluiten (G)">✕</button></div>
   <canvas id="gtMap" width="420" height="420"></canvas>
-  <div class="gt-layers"><label><input type="checkbox" data-gl="ms" checked>MS-kabels</label><label><input type="checkbox" data-gl="ls" checked>LS-kabels</label><label><input type="checkbox" data-gl="mof" checked>Moffen</label></div>
+  <div class="gt-layers"><label><input type="checkbox" data-gl="ms" checked>MS-kabels</label><label><input type="checkbox" data-gl="ls" checked>LS-kabels</label><label><input type="checkbox" data-gl="mof" checked>Moffen</label><label><input type="checkbox" data-gl="meter" checked>Slimme meters</label></div>
   <div class="gt-leg"><span><i style="background:#3d9bff"></i>10 kV</span><span><i style="background:#b57cff"></i>20 kV</span><span><i style="background:#f2c94c"></i>LS</span><span><i style="background:#7a828a"></i>spanningsloos</span><span><i style="background:#ff3b3b"></i>storing</span><span><i style="background:#ff9a2a"></i>overbelast</span><span>● mof: <b style="color:#5ccf72">na 2000</b> <b style="color:#f5b335">1985–2000</b> <b style="color:#ff5a4a">vóór 1985</b></span></div>
   <div id="gtInfo"><small>Klik op een kabel voor de gegevens. Slepen schuift de kaart, scrollen zoomt.</small></div></div>
 <div id="coach" class="hidden"></div>
@@ -2914,6 +2921,7 @@ function lsTick(dm){if(!dm)return;
       if(!g.ovWarn||SIM.t-g.ovWarn>60){g.ovWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: ${Math.round(U)} V (max. 253 V) – omvormers van zonnepanelen schakelen af. Verlaag de vaste trap van de distributietrafo (LS-venster, N)`,'warn');}
       if(!g.pvCall||SIM.t-g.pvCall>60){g.pvCall=SIM.t;callFrom(g,'pv');}}}else if(U<=U_MAX)g.ovT=0;
     if(U>0&&U<U_MIN){GAME.score-=dm*0.4;g.uvT=(g.uvT||0)+dm;if(g.uvT>2&&(!g.uvWarn||SIM.t-g.uvWarn>60)){g.uvWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: onderspanning ${Math.round(U)} V (min. 207 V) – verhoog de vaste trap of verlaag de belasting`,'warn');}}else g.uvT=0;});
+  meterTick();   // slimme meters: last gasp (07zd-meters.js)
   // herstelbonus, rotatie en hersteltijden
   let bonus=0,rot=0;const lang=[];
   CONS.forEach(c=>{if(c.gen||!c.cust)return;const off=!c.backfed&&!EN.has(c.node);
@@ -3154,6 +3162,7 @@ function renderMenu(){
   const svs=listSaves(),svHtml=svs.length?`<div class="mh">Verder spelen</div><div class="mgrid">${svs.map(({k,d})=>`<div class="savecard"><button class="mode resume" data-resume="${k}"><span class="mt">💾 ${slotName(k)}</span><b>${MODES[d.mode].name} · ${fmtClock(d.SIM.t)}</b><span class="md">${DIFFS[d.diff].label} · ${SEASONS[d.season].name} · score ${Math.round(d.GAME.score).toLocaleString('nl-NL')}<br>opgeslagen ${new Date(d.at).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></button><button class="mini delsave" data-delsave="${k}" title="Dit opgeslagen spel verwijderen">✕ verwijderen</button></div>`).join('')}</div>`:'';
   $('#menu').innerHTML=svHtml+`<div class="mh">Dienst draaien</div><div class="mgrid">${['free','day','eve'].map(card).join('')}</div>
     <div class="mh">Use cases · van signaal tot resultaat</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>LESSONS[k].uc).map(card).join('')}</div>
+    <div class="mh">Achtergrond</div><div class="mgrid"><button class="mode" data-expl="keten"><span class="mt">📖 Uitleg · toets J</span><b>Hoe werkt het energiesysteem?</b><span class="md">De keten van centrale tot stopcontact, wie wat doet, waarom het net vol zit en wat je eraan kunt doen. Kort en zonder voorkennis.</span></button></div>
     <div class="mh">Leren · begeleide lessen</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>!LESSONS[k].uc).map(card).join('')}</div>
     <div class="mh">Scenario's</div><div class="mgrid">${['zkh','storm','piek','hitte','winter','blackout','dubbel','aanrijding','cyber','overstroming','zonnepiek','pinksteren','aardonweer','kraan','brand','datacenter','evenement','laadpiek'].map(card).join('')}</div>`;
   menuUpdate();   // updateknop bovenaan het menu
@@ -3359,7 +3368,7 @@ function lessonGo(){const L=GAME.lesson;L.i++;
 function lessonTick(){const L=GAME.lesson;if(!L||L.done||L.i<0)return;const s=L.steps[L.i];if(!s.next&&s.check&&s.check()){award(10,'Lesstap');lessonGo();}}
 function lessonPanel(){const L=GAME.lesson,s=L.steps[Math.min(L.i,L.steps.length-1)];
   return `<div class="les"><div class="les-n">${LESSONS[L.id].name} · stap ${Math.min(L.i+1,L.steps.length)} van ${L.steps.length}</div><div class="les-bar"><i style="width:${Math.round(L.i/L.steps.length*100)}%"></i></div>
-    ${L.done?`<h3>${LESSONS[L.id].uc?'Use case':'Les'} afgerond ✓</h3>`:`<h3>${s.t}</h3><div class="les-txt">${s.txt}</div>${s.next?'<button class="primary les-next" data-lnext>Verder →</button>':`<div class="les-wait">▶ Voer de handeling uit${s.hl?' – de schakelaar knippert groen':''}…</div>`}`}</div>`;}
+    ${L.done?`<h3>${LESSONS[L.id].uc?'Use case':'Les'} afgerond ✓</h3>`:`<h3>${s.t}</h3><div class="les-txt">${s.txt}</div>${(k=>k&&EXPL[k]?`<button class="mini les-ex" data-expl="${k}">📖 Achtergrond: ${EXPL[k].t}</button>`:'')(s.uitleg||LESSONS[L.id].uitleg)}${s.next?'<button class="primary les-next" data-lnext>Verder →</button>':`<div class="les-wait">▶ Voer de handeling uit${s.hl?' – de schakelaar knippert groen':''}…</div>`}`}</div>`;}
 
 
 // ============================================================ dienstoverdracht: wat staat er anders dan normaal bij het begin van de dienst
@@ -5206,6 +5215,7 @@ function renderPhone(){const el=$('#phone');const c=PHONE.cur,w=PHONE.queue.filt
   if(!c){el.className='ring';el.innerHTML=`<span class="ph-i">☎</span><span><b>Inkomend gesprek${w.length>1?` (${w.length})`:''}</b><br>${w[0].who} · ${w[0].addr}</span><button class="primary" data-ph="take">Opnemen</button>`;return;}
   el.className='open';el.innerHTML=`<div class="ph-h">☎ ${c.who}<span>${c.addr}${w.length?` · <b style="color:var(--green)">+${w.length} wachtend</b>`:''}</span></div><div class="ph-q">“${c.say}”</div>
     <div class="ph-a"><label>Monteur sturen naar <select data-ph="st"><option value="">– kies MS-station –</option>${stationOptions()}</select></label><button data-ph="send">Stuur monteur</button></div>
+    <div class="ph-a"><button data-ph="meter" title="Lees op afstand de spanning op de slimme meter van de beller af">📶 Slimme meter uitlezen</button>${c.meter?` <span class="ph-m">${c.meter}</span>`:''}</div>
     <div class="ph-a"><button data-ph="known">“Dat is bekend, we werken eraan”</button><button data-ph="own">“Laat uw installateur kijken”</button></div>
     <div class="ph-n">Tip: klik in het ringschema op een station om te zien welke straten en bedrijven erop zitten.</div>`;}
 // antwoord op het lopende gesprek
@@ -5220,7 +5230,7 @@ function phoneAnswer(choice,st){const c=PHONE.cur;if(!c)return;PHONE.queue=PHONE
 function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;
   pushAlarm(`Monteur onderweg naar ${s.id} ${s.name} voor een LS-storing${c?` (melding ${c.addr})`:''}`,'op');
   const v=VIEWS[s.id];if(v)crewDispatch({box:v.box,n:1,say:`LS-storing zoeken ${s.id}`,from:V3(s.pos[0]+6,0,s.pos[1]-8),until:()=>SIM.t>t0+rep+2});
-  const t0=SIM.t,rep=rnd(14,22);
+  const t0=SIM.t,rep=rnd(14,22);s.groups.forEach(g=>{if(g.lvf)g.lvf.disp=true;});
   addTimer(rep,()=>{const g=s.groups.find(x=>x.lvf);
     if(!EN.has(s.node)&&!g){award(-10,'Monteur voor niets gestuurd');return pushAlarm(`Monteur bij ${s.id}: het hele station is spanningsloos – de storing zit in het MS-net, niet in de LS`,'warn');}
     if(!g){PHONE.stats.bad++;award(-20,'Monteur naar verkeerd station');return pushAlarm(`Monteur bij ${s.id}: alle LS-velden in orde – hier zit de storing niet`,'warn');}
@@ -5228,6 +5238,7 @@ function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)ret
     readyNotice(`Monteur bij ${s.id}: doorgebrande zekering in LS-veld ${g.id} (${g.name}) vervangen – ${n} klanten weer aan`,null);});}
 $('#phone').addEventListener('click',e=>{const b=e.target.closest('button[data-ph]');if(!b)return;const a=b.dataset.ph;
   if(a==='take'){PHONE.cur=PHONE.queue[0];renderPhone();return;}
+  if(a==='meter'){if(PHONE.cur){PHONE.cur.meter=meterRead(PHONE.cur);renderPhone();}return;}
   if(a==='send'){const st=$('#phone [data-ph="st"]').value;if(!st)return deny('Kies eerst een MS-station');phoneAnswer('send',st);}else phoneAnswer(a);});
 
 
@@ -5360,7 +5371,7 @@ function renderFlex(){if(!flexOpen())return;const pct=v=>Math.round(v*100)+'%',c
   const af=FLEX.filter(f=>f.type==='afroep'),opt=(v,l,sel)=>`<option value="${v}"${sel?' selected':''}>${l}</option>`;
   const calls=af.flatMap(f=>f.calls.map((c,i)=>({f,c,i}))).sort((a,b)=>a.c.from-b.c.from).map(({f,c,i})=>{const st=t>=c.to?'afgerond':t>=c.from?'<span class="ok">actief</span>':t>c.from-FLEX_LEAD?'vast (binnen afroeptermijn)':`gepland · <button class="mini" data-fcancel="${f.id}:${i}">annuleren</button>`;
     return `<tr><td><b>${f.name}</b></td><td class="pv">${fmtClock(c.from)}–${fmtClock(c.to)}</td><td class="pv">−${Math.round(c.frac*f.max*100)}%</td><td>${st}</td></tr>`;}).join('');
-  $('#flex').innerHTML=`<div class="card pr"><div class="eyebrow">Netcongestie · congestiemanagement</div><h2>Flexcontracten</h2>
+  $('#flex').innerHTML=`<div class="card pr"><div class="eyebrow">Netcongestie · congestiemanagement</div><h2>Flexcontracten <button class="mini" data-expl="flex" title="Uitleg over de contractvormen">📖 Uitleg</button></h2>
     <p class="bf-desc">Zit een kabel of transformator straks aan zijn grens? Kijk op het tabblad <b>Prognose</b> en <b>roep tijdig af</b>: een CSC-afroep moet minstens ${FLEX_LEAD/60} uur vooraf (in het echt de dag ervoor, bij Enexis vóór 07:00) en is het goedkoopst. Te laat? Dan kan alleen nog <b>intraday</b> (redispatch): actief na ±${FLEX_DELAY} min, maar voor het dubbele tarief. Blokstroom en non-firm werken vanzelf. Kosten gaan van je score af (1 punt per € 100).</p>
     <div class="mh">Zwaarst belaste netdelen</div><div class="cgs">${cg}</div>
     <div class="mh">CSC-afroep plannen</div>
@@ -5714,7 +5725,7 @@ const KEY_HELP=[
   ['Camera en kijken',[['1 – 9','Camerastandpunten (6 = binnen 10 kV, 7 = binnen 20 kV, 8 = woonwijk, 9 = centrum)'],['L','Labels aan/uit'],['+ / −','SCADA in- en uitzoomen (ook Ctrl + scrollwiel op het schema)']]],
   ['Muis in het overzicht',[['Links slepen','Schuiven over de kaart (bij Klassiek: draaien)'],['Rechts slepen','Draaien en kantelen (ook Shift + links)'],['Scrollwiel','Zoomen naar de muis'],['Dubbelklik','Ernaartoe vliegen en inzoomen'],['W A S D / pijltjes','Beeld schuiven'],['Klik','Schakelaar, station of veld selecteren']]],
   ['Rondlopen',[['V','Rondlopen starten of stoppen'],['W A S D','Lopen'],['Shift / Q','Rennen / sprinten'],['Spatie','Springen'],['F','Schakelaar in het vizier direct bedienen'],['E','Cursor vrij (paneel open van wat je ziet); nog eens E = verder lopen'],['Z','Zaklamp aan/uit']]],
-  ['Vensters',[['B','Beveiligingsinstellingen'],['C','Flex en netcongestie'],['O','Onderhoud: conditie van schakelaars en relaistests'],['K','Testkoffer (tijdens een relaistest)'],['U','Begeleiding: wat gebeurt er, waarom en wat moet je doen'],['G','Kabeltablet: kaart met alle kabels, moffen en je positie'],['X','Röntgenblik: kabels onder de straat zien in 3D'],['N','Laagspanning: LS-velden, kabelkasten, noodaggregaten en klanten informeren'],['R','Storingsschrijver: stroom en spanning rond elke storing'],['T','Weer en tijd bekijken: klok schuiven, weer en seizoen kiezen (alleen kijken)'],['I','Instellingen: prestaties, weer en geluid']]]];
+  ['Vensters',[['B','Beveiligingsinstellingen'],['C','Flex en netcongestie'],['O','Onderhoud: conditie van schakelaars en relaistests'],['K','Testkoffer (tijdens een relaistest)'],['U','Begeleiding: wat gebeurt er, waarom en wat moet je doen'],['G','Kabeltablet: kaart met alle kabels, moffen en je positie'],['X','Röntgenblik: kabels onder de straat zien in 3D'],['N','Laagspanning: LS-velden, kabelkasten, noodaggregaten, slimme meters en klanten informeren'],['J','Uitleg: hoe werkt het energiesysteem (keten, rollen, netcongestie, flex)'],['R','Storingsschrijver: stroom en spanning rond elke storing'],['T','Weer en tijd bekijken: klok schuiven, weer en seizoen kiezen (alleen kijken)'],['I','Instellingen: prestaties, weer en geluid']]]];
 let keysPrev=false;
 const keysOpen=()=>!$('#keys').classList.contains('hidden');
 function openKeys(){if(keysOpen())return;modalOpen('keys');if(FP.on)unlockPointer();
@@ -5789,10 +5800,10 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
   const vcls=g=>!g.U?'dl':g.U>U_MAX||g.U<U_MIN?'bad':g.U>248||g.U<212?'warnc':'';
   const tabs=RING.stations.map(x=>`<button class="mini ${x.id===lsSt?'on':''} ${stationLive(x)?'':'off'}" data-lst="${x.id}">${x.id}${stationLive(x)?'':' ⚠'}${x.gs?' ◆':''}</button>`).join('');
   const grows=s.groups.map((g,j)=>{const d=D[g.id],o=pend(o=>o.kind==='sw'&&o.args.id===g.id);
-    return `<tr><td><b>G${j+1}</b><span>${g.name}</span></td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
-      <td class="pv ${vcls(g)}">${g.U?Math.round(g.U)+' V':'—'}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
+    return `<tr><td><b>G${j+1}</b><span>${g.name}</span>${g.lvf?.gasp?`<span class="bad">📶 last gasp: ${g.lvf.gn} meters zonder spanning</span>`:''}</td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
+      <td class="pv ${vcls(g)}">${g.U?Math.round(g.U)+' V':'—'}${(r=>r&&r[1]-r[0]>=2?`<span>meters ${r[0]}–${r[1]} V</span>`:'')(meterRange(g))}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
       <td>${d.state?'<b style="color:var(--green)">IN</b>':'<b class="dl">UIT</b>'}${g.backfed&&s.gs?' <span class="warnc">◆</span>':''}</td>
-      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}</td></tr>`;}).join('');
+      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}${g.lvf?.gasp?(g.lvf.disp?' <span class="warnc">storingsmonteur onderweg</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: storing zoeken</button>`):''}</td></tr>`;}).join('');
   const links=LS_LINKS.filter(d=>D[d.a].bay===s.id||D[d.b].bay===s.id).map(d=>{const o=pend(o=>o.kind==='sw'&&o.args.id===d.id);
     return `<tr><td><b>${d.id}</b><span>${d.a} ↔ ${d.b}</span></td><td class="pv">${d.state?`${Math.round((d.load||0)*280)} / 280 kW`:'open'}</td>
       <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${d.id}:${d.state?0:1}">Monteur: ${d.state?'open':'dicht'}</button>`}</td></tr>`;}).join('');
@@ -5816,11 +5827,12 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
     <p class="bf-desc">⚡ ${gsHtml}</p>
     <div class="eyebrow" style="margin-top:12px">Klanten informeren</div>
     <table>${comm}</table><p class="bf-desc">Prioriteitsklanten zonder stroom: ${prioHtml}</p>
-    <p class="bf-desc dl">Een kabelkast mag alleen dicht als één kant spanningsloos is én het LS-veld aan die kant open staat. Een aggregaat voedt alleen de LS-velden die IN staan – houd het onder 2 × 1600 kVA. Alle huizen van één station passen altijd; met bedrijven erbij soms niet.</p>
+    <p class="bf-desc dl">Een kabelkast mag alleen dicht als één kant spanningsloos is én het LS-veld aan die kant open staat. Een aggregaat voedt alleen de LS-velden die IN staan – houd het onder 2 × 1600 kVA. Alle huizen van één station passen altijd; met bedrijven erbij soms niet. <button class="mini" data-expl="meter">📖 Slimme meters</button></p>
     <div class="rep-btns"><button class="primary" data-lsclose>Sluiten <kbd>N</kbd></button></div></div>`;}
 $('#lsWin').addEventListener('click',e=>{if(e.target.closest('[data-lsclose]')||e.target.id==='lsWin')return closeLS();
   const t=e.target.closest('[data-lst]');if(t){lsSt=t.dataset.lst;return renderLS();}
   const sw=e.target.closest('[data-lsw]');if(sw){const [id,v]=sw.dataset.lsw.split(':');lsSwitchOrder(id,+v);return renderLS();}
+  const lf=e.target.closest('[data-lsf]');if(lf){meterDispatch(lf.dataset.lsf);return renderLS();}
   const p=e.target.closest('[data-prio]');if(p){callPrio(CONS.find(c=>c.id===p.dataset.prio));return renderLS();}
   const a=e.target.closest('[data-lsa]');if(!a||a.disabled)return;const s=RING.stations.find(x=>x.id===lsSt),k=a.dataset.lsa;
   if(k==='gs')gsSend(s);else if(k==='gsoff')gsOff(s);else if(k==='gsrestart')gsRestart(s);else if(k.startsWith('tap'))tapOrder(s,+k.slice(3));renderLS();});
@@ -5955,6 +5967,7 @@ function activeFaults(){const o=[],add=(key,sev,title,detail,go,cust=0)=>o.push(
     if(lo)add('ll'+s.id,'warn',`${s.id}: onderspanning`,`${lo} straat${lo>1?'en':''} onder 207 V`,{tab:'L'});
     if(s.gs?.state==='trip')add('gs'+s.id,'crit',`Noodaggregaat ${s.id} uitgevallen`,'overbelast – schakel straten af en herstart (N)',{tab:'L'});});
   stationFaults(add);   // koperdiefstal en trafobrand
+  meterFaults(add);     // LS-storingen gemeld door slimme meters
   KLIC.jobs.forEach(j=>{if(!j.marked)add('kl'+j.id,'warn',`Graafwerk bij ${j.where}: ${j.c.name}`,`${j.firm} ${j.state==='plan'?`begint ${fmtClock(j.start)}`:'graaft nu'} – ${j.order?'monteur onderweg om aan te wijzen':'klik om de kaart te openen'}`,{klic:j.id});});
   const now=new Set(o.map(x=>x.key));for(const k in FSEEN)if(!now.has(k))delete FSEEN[k];o.forEach(x=>{FSEEN[x.key]??=SIM.t;x.since=FSEEN[x.key];});
   return o.sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||a.since-b.since);}
@@ -6683,7 +6696,7 @@ function gisToast(m){const t=$('#toast');t.textContent=m;t.classList.add('show')
 
 // ---- kabeltablet (G): kaart rond je positie; GIS-stijl of luchtfoto
 const TAB_ZMAX=20;   // maximaal 20 pixels per meter: dan zie je de stroken in het tracé
-const TAB={on:false,style:'gis',zoom:1.6,follow:true,cx:0,cz:100,sel:null,aerial:null,layers:{ms:true,ls:true,mof:true}};
+const TAB={on:false,style:'gis',zoom:1.6,follow:true,cx:0,cz:100,sel:null,aerial:null,layers:{ms:true,ls:true,mof:true,meter:true}};
 const gisOpen=()=>TAB.on;
 function openTablet(){if(TAB.on)return;TAB.on=true;TAB.follow=true;$('#gisTab').classList.remove('hidden');TAB.zoom=Math.max(TAB.zoom,FP.on?2.2:1.6);renderTabletChrome();refreshInfo();drawTablet();}
 function closeTablet(){TAB.on=false;$('#gisTab').classList.add('hidden');}
@@ -6723,7 +6736,7 @@ function drawTablet(){if(!TAB.on)return;const cv=$('#gtMap'),g=cv.getContext('2d
     g.strokeStyle=cableCol(c,st);g.lineWidth=w;g.setLineDash(st==='uit'||st==='open'?[6,4]:[]);g.globalAlpha=st==='fout'&&(performance.now()%900)<450?0.35:1;g.stroke();g.globalAlpha=1;}
   g.setLineDash([]);
   if(TAB.layers.mof&&s>0.8)for(const c of CABLES){if(!cableVisible(c))continue;for(const m of c.moffen){const [a,b]=tabXY(m.x,m.z,cv);if(a<-5||b<-5||a>W+5||b>H+5)continue;g.fillStyle=mofCol(m.year);g.strokeStyle='#222';g.lineWidth=1;g.beginPath();g.arc(a,b,3.2,0,7);g.fill();g.stroke();}}
-  gisDrawExtra(g,cv);
+  gisDrawExtra(g,cv);meterDraw(g,cv);
   if(s>=2.6){g.font='10px Arial';g.textAlign='center';g.fillStyle='rgba(70,76,84,0.85)';for(const [k,t] of TRACES){const [i,j]=k.split('-').map(Number),a=GIS_NET.nodes[i],b=GIS_NET.nodes[j],[px,py]=tabXY((a.x+b.x)/2,(a.z+b.z)/2,cv);if(px>0&&py>0&&px<W&&py<H)g.fillText(t,px,py+3);}}
   if(s>=2){const [mx,mz]=tabWorld(W/2,H/2,cv);g.font='bold 10px Arial';g.textAlign='left';for(const c of CABLES){if(c.far||!cableVisible(c))continue;const p=cableDist(c,mx,mz),[px,py]=tabXY(p.x,p.z,cv);if(px<4||py<10||px>W-40||py>H-4)continue;
     const w=g.measureText(c.nr).width+6;g.fillStyle='rgba(255,255,255,0.88)';g.fillRect(px+4,py-11,w,13);g.fillStyle=cableCol(c);g.fillText(c.nr,px+7,py-1);}}
@@ -6747,7 +6760,7 @@ function cableCard(c,d){const st=cableState(c),old=c.moffen.reduce((a,m)=>Math.m
   const I=c.kind==='ring'?c.sec.I:c.kind==='feeder'?c.f.I:null;
   return `<div class="gt-card"><b style="color:${cableCol(c,st)}">■</b> <b>${c.name}</b>${d!=null?` <small>· ${d.toFixed(1).replace('.',',')} m van je af</small>`:''}<br>
     <small>Kabelnr. <b>${c.nr}</b>${c.traces?.length?` · tracé ${c.traces.slice(0,5).join(', ')}${c.traces.length>5?' …':''}`:''}<br>${c.type} · aangelegd ${c.year} · ${c.far?'tracé loopt het kaartbeeld uit':fmtLen(c.len)} · ${c.moffen.length} mof${c.moffen.length===1?'':'fen'}${c.moffen.length?` (oudste ${old})`:''}<br>
-    Status: <b>${stTxt}</b>${I!=null&&st==='aan'?` · ${Math.round(I)} A`:''}</small>${gisCardExtra(c)}</div>`;}
+    Status: <b>${stTxt}</b>${I!=null&&st==='aan'?` · ${Math.round(I)} A`:''}</small>${gisCardExtra(c)}${meterCard(c)}</div>`;}
 function renderTabletChrome(){$('#gtStyle').textContent=TAB.style==='gis'?'🛰 Luchtfoto':'🗺 Kaart';$('#gtFollow').classList.toggle('on',TAB.follow);
   $('#gisTab').classList.toggle('fp',FP.on);for(const k in TAB.layers){const b=$(`#gisTab [data-gl="${k}"]`);if(b)b.checked=TAB.layers[k];}}
 // bediening van de tablet: knoppen, lagen, slepen (overzicht), scrollen om te zoomen, klik op een kabel
@@ -7022,7 +7035,7 @@ function gisDrawExtra(g,cv){const s=TAB.zoom,now=performance.now();
 // ============================================================ updatecontrole in het hoofdmenu: is er op GitHub een nieuwere versie?
 // De build zet een vingerafdruk in BUILD_ID (tests/stamp.mjs) en houdt version.json bij met eerdere versies.
 // Staat onze versie bij de eerdere versies op GitHub, dan is er een update; staat hij er niet in, dan is het eigen (nieuwer) werk.
-const BUILD_ID='13f4c849181d';
+const BUILD_ID='d5f906ac2a98';
 const UPD_REPO='https://github.com/ProAdmin007/Onderstation-SIM-Pro';
 const UPD_URL='https://raw.githubusercontent.com/ProAdmin007/Onderstation-SIM-Pro/main/version.json';
 // toestand van de controle: idle, bezig, actueel, nieuw, eigen of fout
@@ -7477,6 +7490,134 @@ LESSONS.uc3={uc:true,name:'Use case 3 · Nieuwe klanten aansluiten',tag:'Use cas
   obj:()=>[{t:'Use case afgerond',check:()=>GAME.lesson&&GAME.lesson.done?'done':null}]};});
 
 
+// ============================================================ slimme meters: last-gasp meldingen en de spanning per adres
+// Elke LS-groep heeft een rij meters langs de LS-kabel (f = plek langs de kabel, 0 = MS-station, 1 = eind van de straat).
+// Valt een deel van de straat uit (LS-storing), dan sturen de meters achter de fout een laatste bericht (last gasp):
+// na ±1 minuut staat de storing in de alarmen en in Lopende storingen, nog voordat de eerste klant belt.
+// De telefoon blijft nodig voor wat de meters niet zien, zoals een storing in de eigen installatie (de meter heeft dan gewoon spanning).
+const METER={reach:0.8};   // deel van de meters waarvan het last-gasp bericht aankomt
+// vaste reeks per groep (zelfde adressen bij elk spel)
+function meterRand(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);
+  return ()=>{h=Math.imul(h^(h>>>15),2246822507);h^=h>>>13;return (h>>>0)/4294967296;};}
+function meters(g){if(g.meters)return g.meters;const r=meterRand(g.id),m=g.name.match(/^(Woningen|Appartementen) (.+)$/),out=[];
+  if(m){const n=clamp(Math.round(g.cust/35),5,12);for(let i=0;i<n;i++){const f=(i+0.6)/n*0.95+r()*0.04;out.push({addr:`${m[2]} ${Math.round(2+f*120+r()*3)}`,f,n:(r()-0.5)*2.5});}}
+  else{const n=g.cust>3?2:1;for(let i=0;i<n;i++)out.push({addr:n>1?`${g.name} (${i?'hal':'kantoor'})`:g.name,f:0.5+i*0.4,n:(r()-0.5)*2});}
+  return g.meters=out;}
+// spanning aan het begin van de straat (LS-rail van het MS-station)
+function lvBusU(g){const src=lvSource(g);if(!src||!EN.has(g.node))return 0;return U_NOM*1.044*((FLOW.UN?.[src.node]||10.5)/10.5)*(1+0.025*src.tapLv);}
+// spanning op één meter: tussen de rail en het eind van de straat; achter een LS-storing 0 V
+function meterU(g,m){if(g.backfed&&g.st?.gs?.state==='aan')return 231+m.n*0.3;if(!g.U)return 0;if(g.lvf&&m.f>1-g.lvf.frac)return 0;
+  const u0=lvBusU(g)||g.U;return u0+(g.U-u0)*m.f+m.n;}
+const meterCol=(g,u)=>u<1?(g.lvf?.gasp?'#ff3b3b':'#7a828a'):u>U_MAX||u<U_MIN?'#ff3b3b':u>248||u<212?'#ff9a2a':'#3fcf72';
+function meterRange(g){const us=meters(g).map(m=>meterU(g,m)).filter(u=>u>0);return us.length?[Math.round(Math.min(...us)),Math.round(Math.max(...us))]:null;}
+// ---- last gasp: één melding per LS-storing, niet als SCADA de uitval al ziet (dan is het MS-net de oorzaak)
+function meterTick(){LVG.forEach(g=>{const L=g.lvf;if(!L||L.gasp||SIM.t-L.at<1||knownOut(g))return;
+  L.gasp=SIM.t;L.gn=Math.max(1,Math.round(g.cust*L.frac*METER.reach));GAME.stats.gasp=(GAME.stats.gasp||0)+1;
+  pushAlarm(`📶 Slimme meters: ${L.gn} last-gasp meldingen uit ${g.st.id} ${g.name} – vermoedelijk een LS-storing in LS-veld ${g.id}. Stuur een monteur (LS-venster, N)`,'warn');});}
+// voor Lopende storingen (07u-faults.js)
+function meterFaults(add){LVG.forEach(g=>{const L=g.lvf;if(!L?.gasp||knownOut(g))return;
+  add('mg'+g.id,'warn',`LS-storing ${g.st.id} ${g.name}`,`📶 ${L.gn} slimme meters zonder spanning (last gasp)${L.disp?' · monteur onderweg':' · stuur een monteur (LS-venster, N)'}`,{tab:'L'},Math.round(g.cust*L.frac));});}
+// monteur sturen vanuit het LS-venster
+function meterDispatch(stId){const s=RING.stations.find(x=>x.id===stId);if(!s)return;if(s.groups.some(g=>g.lvf?.disp))return deny('Er is al een monteur onderweg');dispatchLV(stId,null);}
+// ---- meter uitlezen tijdens een telefoongesprek: welke spanning ziet de meter van de beller?
+function meterRead(c){const g=c.g,ms=meters(g);
+  if(c.mi==null){const dead=g.lvf?ms.map((m,i)=>i).filter(i=>ms[i].f>1-g.lvf.frac):[];c.mi=c.kind==='lv'&&dead.length?pick(dead):c.kind==='pv'?ms.length-1:Math.floor(Math.random()*ms.length);}
+  const u=Math.round(meterU(g,ms[c.mi]));
+  return u<1?`<b class="bad">0 V</b> – de meter heeft geen spanning${g.lvf?.gasp?` (last gasp om ${fmtClock(g.lvf.gasp)})`:''}`
+    :u>U_MAX?`<b class="bad">${u} V</b> – boven de 253 V`
+    :u<U_MIN?`<b class="bad">${u} V</b> – onder de 207 V`
+    :`<b style="color:var(--green)">${u} V</b> – de meter heeft gewoon spanning`;}
+// ---- kabeltablet: meters als stipjes langs de LS-kabels en een lijstje in de kabelkaart
+function meterDraw(g2,cv){if(!TAB.layers.meter||!TAB.layers.ls||TAB.zoom<1.4)return;
+  for(const c of CABLES){if(c.kind!=='ls'||!cableVisible(c))continue;const L=polyLen(c.pts);
+    for(const m of meters(c.g)){const [x,z]=polyAt(c.pts,m.f*L),[a,b]=tabXY(x,z,cv);if(a<-4||b<-4||a>cv.lw+4||b>cv.lh+4)continue;
+      g2.fillStyle=meterCol(c.g,meterU(c.g,m));g2.strokeStyle='#1c2228';g2.lineWidth=1;g2.beginPath();g2.arc(a,b,2.8,0,7);g2.fill();g2.stroke();}}}
+function meterCard(c){if(c.kind!=='ls')return '';const g=c.g,ms=meters(g);
+  return `<div class="gt-meters"><b>📶 Slimme meters</b>${g.lvf?.gasp?` <span style="color:#ff3b3b">· last gasp ${fmtClock(g.lvf.gasp)}</span>`:''}<table>${ms.map(m=>{const u=meterU(g,m);
+    return `<tr><td>${m.addr}</td><td style="color:${meterCol(g,u)};text-align:right"><b>${u<1?'0 V':Math.round(u)+' V'}</b></td></tr>`;}).join('')}</table><small>Grens 207–253 V (EN 50160). Verder van het station = meer spanningsverschil.</small></div>`;}
+
+
+// ============================================================ uitlegkaarten (toets J): hoe werkt het energiesysteem, kort en in eigen woorden
+// Te openen vanuit het hoofdmenu, de balk onderin en vanuit lessen en use cases (stap of les met 'uitleg').
+// Elk element met data-expl="sleutel" opent de kaart met die sleutel.
+const EXPL_CHAIN=[['⚡','Opwekking','centrales, wind op zee'],['🗼','Transportnet','380 en 220 kV · TenneT'],['🔌','110 kV','regionaal transport · TenneT'],['🏭','Onderstation','110 naar 10 en 20 kV'],
+  ['〰','MS-net','10 en 20 kV · ringen'],['🏠','MS-station','10 kV naar 400 V'],['🏘','LS-net','400/230 V · straten'],['💡','Afnemer','woning, bedrijf, laadpaal']];
+const EXPL={
+  keten:{icon:'🔗',t:'De elektriciteitsketen',html:()=>`<div class="ex-chain">${EXPL_CHAIN.map(([i,a,b],k)=>`${k?'<span class="ex-arr">→</span>':''}<div class="ex-node"><span>${i}</span><b>${a}</b><small>${b}</small></div>`).join('')}</div>
+    <p>Stroom gaat van de opwekking naar de afnemer, en bij elke stap omlaag in spanning. Hoge spanning is nodig om veel vermogen over grote afstand te brengen met weinig verlies. Dichter bij de klant gaat de spanning stap voor stap omlaag.</p>
+    <p><b>Steeds vaker loopt het ook andersom.</b> Zonnepanelen op daken leveren terug in het laagspanningsnet, zonneparken en windturbines op land in het middenspanningsnet. Op een zonnige middag kan het net vol zitten <i>van onderaf</i>.</p>
+    <div class="ex-sim"><b>In de simulator</b> zie je de hele keten vanaf 110 kV: de lijnen van TenneT, het onderstation OS Zuidwolde met trafo's naar 10 en 20 kV, de 10 kV-ringen langs de MS-stations en de straten op laagspanning (toets N). Het zonnepark levert in op 20 kV.</div>`},
+  rollen:{icon:'👥',t:'Wie doet wat?',html:()=>`<table class="ex-tab">
+    <tr><td><b>Producent</b></td><td>Wekt stroom op: een centrale, een windpark, een zonnepark, en ook een huishouden met zonnepanelen.</td></tr>
+    <tr><td><b>TenneT</b></td><td>Landelijke netbeheerder (TSO): het hoogspanningsnet van 110 kV en hoger. Houdt ook vraag en aanbod in balans, elk kwartier.</td></tr>
+    <tr><td><b>Regionale netbeheerder</b></td><td>Beheert het midden- en laagspanningsnet in een regio: aansluiten, onderhouden, storingen verhelpen, uitbreiden. Mag zelf <i>geen</i> stroom produceren of verkopen: het net is er voor iedereen.</td></tr>
+    <tr><td><b>Leverancier</b></td><td>Koopt stroom in en verkoopt hem aan de klant. Is meestal het eerste aanspreekpunt van een klant, ook als die belt over een storing.</td></tr>
+    <tr><td><b>BRP</b></td><td>Programmaverantwoordelijke: geeft per kwartier op hoeveel zijn klanten afnemen en invoeden, en betaalt als dat afwijkt (onbalans).</td></tr>
+    <tr><td><b>Aggregator</b></td><td>Bundelt veel kleine flexibele apparaten (batterijen, laadpalen, warmtepompen) en verhandelt die flexibiliteit.</td></tr>
+    <tr><td><b>CSP</b></td><td>Congestieserviceprovider: biedt de netbeheerder flex aan om een vol net te ontlasten.</td></tr>
+    <tr><td><b>ACM</b></td><td>Toezichthouder: stelt de tarieven en de regels (codes) vast en controleert of netbeheerders doelmatig werken.</td></tr></table>
+    <div class="ex-sim"><b>In de simulator</b> ben jij de bedrijfsvoerder van de regionale netbeheerder. TenneT zie je terug bij lijnstoringen op 110 kV, de flexklanten en hun contracten in het flexvenster (C).</div>`},
+  congestie:{icon:'🚦',t:'Waarom is het net vol?',html:()=>`<p><b>Netcongestie</b> betekent dat een kabel of trafo op sommige momenten meer moet transporteren dan hij aankan. Het net is jarenlang aangelegd voor een vraag die langzaam groeide. Nu komt er in korte tijd veel bij:</p>
+    <ul><li><b>afname:</b> warmtepompen, elektrische auto's en bedrijven die van gas overstappen. Op een koude winteravond komt alles tegelijk thuis: de piek;</li>
+    <li><b>invoeding:</b> zonnepanelen en zonneparken. Op een zonnige middag in het voorjaar is de vraag laag en de opwek hoog.</li></ul>
+    <p>Het probleem zit in de <b>gelijktijdigheid</b>: het grootste deel van de dag is er ruimte genoeg, maar het net moet de piek aankunnen. Een te warme kabel veroudert sneller en kan uiteindelijk falen.</p>
+    <p>Zit het net vol, dan kan een netbeheerder nieuwe of grotere aansluitingen soms niet direct toestaan: er ontstaat een <b>wachtrij</b>. Volgens het prioriteringskader mogen maatschappelijke functies (zoals zorg, onderwijs en veiligheid) en partijen die het net juist ontlasten voorrang krijgen.</p>
+    <div class="ex-sim"><b>In de simulator</b> zie je congestie aan de kabeltemperatuur (tabblad K) en de prognose (tabblad Prognose). Probeer Les 8 en de use case <i>Kabel verzwaren</i>.</div>`},
+  oplossingen:{icon:'🧰',t:'Wat kun je eraan doen?',html:()=>`<table class="ex-tab">
+    <tr><td><b>Verzwaren</b></td><td>Dikkere kabels, extra trafo's, een nieuw station. De echte oplossing, maar het kost geld, ruimte, vergunningen en monteurs: van weken voor één kabel tot jaren voor een nieuwe lijn.</td></tr>
+    <tr><td><b>Slim schakelen</b></td><td>Het normaal-open punt in een ring verleggen, zodat de belasting beter verdeeld is over de kabels.</td></tr>
+    <tr><td><b>Flex inzetten</b></td><td>Klanten afspreken dat ze op drukke momenten minder afnemen of invoeden, tegen een vergoeding (congestiemanagement).</td></tr>
+    <tr><td><b>Anders aansluiten</b></td><td>Een aansluiting die niet altijd volledig vermogen garandeert (non-firm) of alleen op vaste uren (tijdsblok): sneller aangesloten, minder zekerheid.</td></tr>
+    <tr><td><b>Opslag</b></td><td>Een batterij laadt als er ruimte is en ontlaadt op de piek. Bij een bedrijf, in de wijk of bij een zonnepark.</td></tr>
+    <tr><td><b>Prijsprikkels</b></td><td>Tarieven die afhangen van het moment, zodat het loont om het gebruik te verschuiven naar rustige uren.</td></tr></table>
+    <div class="ex-sim"><b>In de simulator</b> kies je in de use case <i>Kabel verzwaren</i> tussen flex, verzwaren en een tweede kabel. Flex roep je af in het flexvenster (C).</div>`},
+  flex:{icon:'🤝',t:'Flexcontracten',html:()=>`<p>Een netbeheerder kan met grote klanten afspreken dat ze hun vermogen aanpassen als het net vol zit. In de simulator zitten vier vormen:</p>
+    <table class="ex-tab"><tr><td><b>${FLEX_TYPE.afroep}</b></td><td>Capaciteitsbeperkend contract op afroep: jij vraagt de klant om op bepaalde uren minder af te nemen. Op tijd (minstens 3 uur vooraf, vanuit de prognose) is het goedkoper dan op het laatste moment (intraday).</td></tr>
+    <tr><td><b>${FLEX_TYPE.blok}</b></td><td>Vaste uren waarin de klant minder afneemt, elke dag. Geen afroep nodig, wel minder vrijheid voor de klant.</td></tr>
+    <tr><td><b>${FLEX_TYPE.blokstroom}</b></td><td>Een transportrecht dat volledig vermogen geeft in vaste uren, hier 's nachts, als het net rustig is.</td></tr>
+    <tr><td><b>${FLEX_TYPE.nonfirm}</b></td><td>Alternatief transportrecht zonder garantie: bij drukte mag de netbeheerder het vermogen beperken. Hier het zonnepark.</td></tr></table>
+    <div class="ex-sim"><b>In de simulator</b> zie je in de prognose wanneer het druk wordt en roep je in het flexvenster (C) op tijd af. Een gestreepte lijn laat zien hoe het zonder flex zou gaan.</div>`},
+  storing:{icon:'🛠',t:'Van storing naar herstel',html:()=>`<ol class="ex-steps"><li><b>Melding</b> – SCADA (een veld valt uit), een slimme meter (last gasp) of een klant aan de telefoon.</li>
+    <li><b>Isoleren</b> – het kapotte stuk kabel aan beide kanten vrijschakelen, zodat de rest weer spanning kan krijgen.</li>
+    <li><b>Omschakelen</b> – via het normaal-open punt de stations achter de fout van de andere kant voeden. Zo zijn de meeste klanten binnen het uur terug.</li>
+    <li><b>Foutplaats bepalen</b> – met de meetwagen en de kabelkaart (GIS) de plek tot op enkele meters bepalen.</li>
+    <li><b>Veilig werken</b> – vrijschakelen, vergrendelen, spanningsloos controleren, aarden en kortsluiten, afschermen: de vijf veiligheidsregels.</li>
+    <li><b>Repareren</b> – graven, een nieuwe mof zetten, dichten.</li>
+    <li><b>Normaliseren</b> – aarde eraf, inschakelen, het normaal-open punt terug op zijn vaste plek.</li></ol>
+    <p>Hoe lang klanten gemiddeld zonder stroom zitten, meet de sector in <b>uitvalminuten</b> per klant per jaar. Snel isoleren en omschakelen maakt het grootste verschil.</p>
+    <div class="ex-sim"><b>In de simulator</b> doorloop je dit in de use case <i>Storing oplossen</i> en in de lessen over de ring.</div>`},
+  aansluiten:{icon:'🏗',t:'Nieuwe klanten aansluiten',html:()=>`<p>Wie een aansluiting aanvraagt, moet die krijgen: de netbeheerder heeft een <b>aansluitplicht</b>. Maar of er ook genoeg <b>transportcapaciteit</b> is, hangt af van het net erachter.</p>
+    <ul><li>Een woonwijk vraagt per huis weinig, maar door warmtepompen en laadpalen samen veel tegelijk.</li>
+    <li>Een bedrijf met een grote aansluiting kan in één klap een hele trafo vullen.</li>
+    <li>De netbeheerder kijkt welk MS-station en welke kabel de nieuwe vraag aankunnen, ook op het drukste moment, en wat er al gepland is.</li></ul>
+    <p>Is er geen ruimte, dan komt de klant in een wachtrij, of krijgt de klant een aansluiting met voorwaarden (flex, tijdsblok), of moet er eerst verzwaard worden. Ruimte in de straat, vergunningen en monteurs bepalen hoe snel dat gaat.</p>
+    <div class="ex-sim"><b>In de simulator</b> sluit je in de use case <i>Nieuwe klanten aansluiten</i> een nieuwbouwwijk met een bakkerij aan en kies je het MS-station.</div>`},
+  meter:{icon:'📶',t:'Slimme meters',html:()=>`<p>Bijna elke woning heeft een slimme meter. Voor de bedrijfsvoerder zijn twee dingen nuttig:</p>
+    <ul><li><b>Last gasp</b> – valt de spanning weg, dan stuurt de meter nog snel een laatste bericht. Zo zie je een LS-storing in een straat al voordat de eerste klant belt. Niet elk bericht komt aan, dus het aantal is een ondergrens.</li>
+    <li><b>Spanning per adres</b> – je kunt de spanning op afstand uitlezen. Handig bij klachten over zonnepanelen die uitvallen (spanning te hoog) en om te zien of een probleem in het net zit of in de eigen installatie van de klant.</li></ul>
+    <p>Het gebruik van meetgegevens is aan regels gebonden: een netbeheerder gebruikt ze alleen voor zijn taak, zoals het oplossen van storingen.</p>
+    <div class="ex-sim"><b>In de simulator</b> komen last-gasp meldingen in de alarmen en in Lopende storingen. Op de kabeltablet (G) staan de meters als stipjes langs de LS-kabels, en aan de telefoon kun je de meter van de beller uitlezen.</div>`}};
+// achtergrond bij lessen en use cases (knop in het lespaneel)
+[['les3','storing'],['les8','congestie'],['les11','meter'],['uc1','congestie'],['uc2','storing'],['uc3','aansluiten']].forEach(([k,v])=>{if(LESSONS[k])LESSONS[k].uitleg??=v;});
+const EXPL_ORDER=['keten','rollen','congestie','oplossingen','flex','aansluiten','storing','meter'];
+let explKey='keten';
+const explOpen=()=>!$('#explWin').classList.contains('hidden');
+function openExpl(k){if(k&&EXPL[k])explKey=k;if(!explOpen()){modalOpen('expl');if(FP.on)unlockPointer();$('#explWin').classList.remove('hidden');}renderExpl();}
+function closeExpl(){$('#explWin').classList.add('hidden');modalClose('expl');}
+function renderExpl(){const e=EXPL[explKey],i=EXPL_ORDER.indexOf(explKey),nb=EXPL_ORDER[i+1];
+  $('#explWin').innerHTML=`<div class="card pr"><div class="eyebrow">Uitleg · hoe werkt het energiesysteem?</div>
+    <div class="ex-wrap"><nav>${EXPL_ORDER.map(k=>`<button class="${k===explKey?'on':''}" data-expl="${k}"><span>${EXPL[k].icon}</span>${EXPL[k].t}</button>`).join('')}</nav>
+    <div class="ex-body"><h2>${e.icon} ${e.t}</h2>${e.html()}</div></div>
+    <div class="rep-btns">${nb?`<button data-expl="${nb}">Volgende: ${EXPL[nb].t} →</button>`:''}<button class="primary" data-eclose>Sluiten <kbd>J</kbd></button></div></div>`;
+  $('#explWin .ex-body').scrollTop=0;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-expl]');if(b){e.preventDefault();return openExpl(b.dataset.expl);}
+  if(e.target.closest('[data-eclose]')||e.target.id==='explWin')closeExpl();});
+$('#explBtn')?.addEventListener('click',()=>explOpen()?closeExpl():openExpl());
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'&&explOpen()){e.stopImmediatePropagation();return closeExpl();}
+  if((e.key==='j'||e.key==='J')&&$('#intro').classList.contains('hidden'))explOpen()?closeExpl():openExpl();});
+
+
 // ============================================================ HUD + bediening
 function updateHUD(){
   $('#clock').textContent=fmtClock(SIM.t);
@@ -7563,7 +7704,7 @@ else{renderMenu();$('#intro').classList.remove('hidden');controls.autoRotate=tru
 if(params.has('night'))updateSky(22);
 if(params.has('view')){const v=VIEWPOS[+params.get('view')];camera.position.copy(v[0]);controls.target.copy(v[1]);controls.autoRotate=false;controls.update();}
 
-window.OS={ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
+window.OS={meters,meterU,meterRead,meterFaults,meterRange,meterDispatch,lvBusU,EXPL,EXPL_ORDER,openExpl,closeExpl,explOpen,ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
 const clock=new THREE.Clock();let hudT=0,skyT=0,progT=0;
 let liteAcc=0,shadowT=0,hudStep=4;
 // dieptebuffer: in het overzicht schuift de near-plane mee met de kijkafstand, zodat gevels op afstand niet flikkeren
