@@ -2,7 +2,7 @@
 
 De simulator richt zich nu vooral op **Onderhoud en Storingen Elektra (OSE)**: schakelen, storingen oplossen, monteurs aansturen en het onderhoud aan de installatie. Een netbeheerder (DSO) doet meer dan dat. **Asset Management (AM)** beslist over aansluitingen, uitbreiding van het net, vervangingen en het budget, en legt verantwoording af over de kwaliteit van het net.
 
-Deze roadmap heeft zes sporen:
+Deze roadmap heeft zeven sporen:
 
 | Spoor | Waar het over gaat | Tijdschaal |
 |---|---|---|
@@ -12,8 +12,9 @@ Deze roadmap heeft zes sporen:
 | **D. Techniek** | de code makkelijk uitbreidbaar houden | doorlopend |
 | **E. Opleiding en bereik** | trainen in groepen, eigen scenario's, meer spelers bereiken | per onderdeel |
 | **F. Realisme voor monteurs en operators** | veilig werken in het veld en een meldkamer zoals in het echt | per onderdeel |
+| **G. Energiesysteem en markt** | de netbeheerder tussen de andere spelers: balans, leveranciers, aggregators, regels en de omgeving | dagen tot jaren |
 
-Spoor C bouwt op A en B; spoor F verdiept A; spoor D maakt A, B, C, E en F eenvoudiger. Binnen elk spoor staan de onderdelen op volgorde van nut.
+Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere energiesysteem; spoor D maakt A, B, C, E en F eenvoudiger. Binnen elk spoor staan de onderdelen op volgorde van nut.
 
 ## Overzicht
 
@@ -59,6 +60,13 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor D maakt A, B, C, E en F eenvo
 | F16 | Verzoeken van TenneT: afschakelen en blindvermogen | operator | middel | ⏳ gepland |
 | F17 | Dienstplanning: gepland werk, onderhoud en weerswaarschuwingen | operator | middel | ⏳ gepland |
 | F18 | Topologiekleuring in SCADA | operator | klein | ⏳ gepland |
+| G1 | Balans en programmaverantwoordelijkheid | systeem | middel | ⏳ gepland |
+| G2 | De andere spelers: leverancier, BRP, aggregator, CSP, meetbedrijf | systeem | middel | ⏳ gepland |
+| G3 | Energiegemeenschap en buurtbatterij | systeem | middel | ⏳ gepland |
+| G4 | Systeemintegratie: e-boiler, warmtenet en elektrolyser als flexibele afnemer | systeem | middel | ⏳ gepland |
+| G5 | Gereguleerde netbeheerder: investeringsplan en tarieven | AM | middel | ⏳ gepland |
+| G6 | Ruimte, draagvlak en doorlooptijd bij netuitbreiding | AM | middel | ⏳ gepland |
+| G7 | Uitlegkaarten: hoe werkt het energiesysteem? | opleiding | klein | ⏳ gepland |
 
 ---
 
@@ -367,6 +375,8 @@ Voordat je schakelt, rekent SCADA de nieuwe belasting voor ("als je MS7-R sluit,
 
 Er zijn maar 2–3 storingsploegen. Overdag zijn ze snel ter plaatse; 's nachts moet de piketdienst eerst van huis komen. Bij meerdere storingen tegelijk moet je kiezen wie waarheen gaat, en sommige klanten wachten langer.
 
+Dit sluit aan bij het grote tekort aan technici in de energiesector: in de carrièremodus (C1) kan het aantal monteurs een schaarse hulpbron zijn, die je moet verdelen over storingen, onderhoud en aanleg.
+
 #### F12. Externe communicatie volgens protocol
 
 Gesprekken met **TenneT** (110 kV), **Netbeheer Noord** (OS Meppel), de **gemeente** en de **brandweer** volgens vaste afspraken: wie belt wie, wat moet je melden, welke toestemming heb je nodig. Afspraken niet nakomen heeft gevolgen.
@@ -397,6 +407,62 @@ Bij de start van een dienst een overzicht met het geplande werk (vrijgaven, onde
 #### F18. Topologiekleuring in SCADA
 
 Een knop in SCADA die per netdeel laat zien welke transformator het voedt (T1, T2 of T3, of OS Meppel via de koppelkabel). Na een paar omschakelingen zie je zo direct waar de normaal-open punten staan, welke delen nog maar van één kant gevoed worden en waar parallel geschakeld is.
+
+---
+
+## G. Energiesysteem en markt
+
+De netbeheerder staat niet alleen. Er zijn producenten, leveranciers, balansverantwoordelijke partijen (BRP), handelaren, aggregators, congestieserviceproviders (CSP), meetbedrijven en energiegemeenschappen, met de ACM als toezichthouder. De netbeheerder zelf mag geen stroom produceren of verkopen: hij is gereguleerd en zorgt voor het net (de "koperen plaat"). Dit spoor laat die samenhang in het spel zien.
+
+*Inspiratie: het boek "Zó werkt energie in Nederland" (Koek en Hertog). De onderstaande tekst is eigen werk; het boek zelf staat niet in deze repository.*
+
+### G1. Balans en programmaverantwoordelijkheid
+
+- Elke partij levert de dag ervoor een **programma per kwartier** in (via de BRP, bij TenneT). Alle programma's samen moeten precies kloppen.
+- **Onbalans:** het zonnepark levert door bewolking minder dan voorspeld, of een grote klant neemt meer af. Dan activeert TenneT reservevermogen bij balansserviceproviders en betaalt de BRP die afweek de kosten.
+- **In het spel:** een paneel met programma en werkelijkheid voor het zonnepark en de grote klanten, met af en toe een melding van TenneT over onbalans in het gebied. De bedrijfsvoerder ziet het verschil tussen balans (landelijk, TenneT) en congestie (lokaal, het eigen net).
+- Sluit aan op de dagprognoses van B6.
+
+### G2. De andere spelers
+
+Telefoontjes en verzoeken van partijen met elk hun eigen belang:
+
+- **leverancier:** een klant heeft geen stroom en belt eerst de leverancier, die doorverwijst naar de netbeheerder;
+- **aggregator:** schakelt honderden thuisbatterijen tegelijk in op een goedkoop moment, waardoor de belasting in een wijk plots stijgt;
+- **CSP:** biedt flex aan voor congestiemanagement (sluit aan op B6);
+- **meetbedrijf:** meldt een defecte meter bij een grote klant, waardoor de belastinggegevens even niet kloppen;
+- **projectontwikkelaar of energiecoöperatie:** vraagt een aansluiting aan (sluit aan op B1).
+
+Zo leert de speler wat wel en niet de taak van de netbeheerder is.
+
+### G3. Energiegemeenschap en buurtbatterij
+
+Een energiecoöperatie in de woonwijk deelt zonnestroom tussen de leden en plaatst een **buurtbatterij** bij een MS-station. Overdag laadt hij op met zonnestroom (minder overspanning in de straat), 's avonds ontlaadt hij (minder piek op de distributietrafo). Werkt de batterij niet mee of staat hij verkeerd ingesteld, dan merk je dat in de LS-spanning en de trafobelasting. Dit is *ketenintegratie* op wijkniveau.
+
+### G4. Systeemintegratie
+
+Koppelingen tussen elektriciteit en warmte of waterstof als flexibele afnemer:
+
+- een **e-boiler** bij de kassen of een warmtenet die overschotten van het zonnepark opneemt (tegen invoedingscongestie);
+- later eventueel een kleine **elektrolyser** op het bedrijventerrein die op- en afschaalt met het aanbod.
+
+In het spel een afnemer die je kunt inzetten als het 20 kV-net vol zit met zonnestroom.
+
+### G5. Gereguleerde netbeheerder: investeringsplan en tarieven
+
+- Netbeheerders stellen elke twee jaar een **investeringsplan** op. De ACM stelt de **tarieven** vast, en daarmee het geld dat je kunt uitgeven.
+- **In het spel:** het budget van B2 komt uit de gereguleerde inkomsten. Elke twee speeljaren lever je een investeringsplan in (verzwaringen, vervangingen, automatisering), en de toezichthouder beoordeelt of het doelmatig is.
+- **Aansluitplicht:** je moet iedereen aansluiten die erom vraagt, maar bij congestie mag je volgens het prioriteringskader maatschappelijke functies voorrang geven (sluit aan op B1 en B6).
+
+### G6. Ruimte, draagvlak en doorlooptijd
+
+- Een nieuw MS-station of een extra onderstation heeft **ruimte** nodig, en omwonenden zijn niet altijd blij: bezwaren, inspraak en een **vergunning** kosten tijd.
+- **Doorlooptijden** die passen bij de werkelijkheid, voor in de carrièremodus: een hoogspanningslijn duurt jaren voordat hij er ligt, een systeembatterij een paar jaar, een kabel verzwaren weken tot maanden.
+- **In het spel:** bij een groot project in B1 kies je een locatie (ruimte, kosten, draagvlak), en de aanleg kost speeltijd. Ondertussen moet je het met flex en omschakelen doen.
+
+### G7. Uitlegkaarten
+
+Een kort, eigen uitlegvenster in het spel. Het legt uit hoe de keten loopt (opwekking, transport, distributie, afnemer) en wie welke rol heeft (netbeheerder, leverancier, BRP, aggregator, ACM). Ook vertelt het waarom er netcongestie is en welke oplossingen er zijn (verzwaren, flex, slimmer aansluiten, energie-opslag). Het venster opent vanuit de lessen en use cases als achtergrond bij de stap die je doet. Geschikt voor nieuwe medewerkers en voor de demo aan het management.
 
 ---
 
