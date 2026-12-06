@@ -42,6 +42,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 | E4 | Beoordeling met de begeleiding | opleiding | klein | ⏳ gepland |
 | E5 | Tablet en telefoon | bereik | middel | ⏳ gepland |
 | E6 | Engelse taal | bereik | middel | ⏳ gepland |
+| E7 | Tweespelermodus: bedrijfsvoerder en monteur samen | opleiding | groot | ⏳ gepland |
 | F1 | De vijf veiligheidsregels zelf uitvoeren (spanningzoeker, draagbare aarde, LOTO) | monteur | middel | ⏳ gepland |
 | F2 | Persoonlijke beschermingsmiddelen | monteur | klein | ⏳ gepland |
 | F3 | Ter plaatse kijken en meten | monteur | middel | ⏳ gepland |
@@ -305,6 +306,16 @@ Aanraakbediening (slepen, knijpen om te zoomen, tikken om te schakelen) en een i
 ### E6. Engelse taal
 
 De interface, meldingen, lessen en begeleiding vertalen, met een taalkeuze in de instellingen. Vraagt eerst dat alle teksten op één plek komen te staan.
+
+### E7. Tweespelermodus
+
+Twee spelers in hetzelfde net, elk op een eigen pc: de **bedrijfsvoerder** achter SCADA in de meldkamer en de **monteur** in het veld (lopen, ter plaatse bedienen, meten, aarden).
+
+- **Verbinding:** de ene speler host het spel, de andere sluit aan met een code. De toestand van het net loopt op de host en gaat naar de andere speler; bedieningen van de monteur gaan als verzoek naar de host.
+- **Communicatie:** een spraak- of chatkanaal met read-back (F6): de bedrijfsvoerder geeft een schakelopdracht, de monteur herhaalt, voert uit en meldt gereed. Werkvergunningen en de vijf veiligheidsregels (A4, F1) worden echt samenwerken.
+- **Rollen afgedwongen:** de monteur ziet geen SCADA, alleen wat die ter plaatse ziet en meet; de bedrijfsvoerder kan niet lokaal bedienen.
+- **Opleiding:** een instructeur (E2) kan als derde meekijken en storingen inbrengen. Het dienstrapport beoordeelt de samenwerking (E4).
+- **Techniek:** het spel is één HTML-bestand zonder server. Een peer-to-peer verbinding (WebRTC) met een korte code om te koppelen is het lichtst; een kleine relayserver is de terugvaloptie. Vraagt een strikte scheiding tussen toestand en beeld (D2, D3).
 
 ---
 
