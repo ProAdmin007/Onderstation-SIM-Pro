@@ -109,14 +109,14 @@ function updateTabAlarms(){const a=tabAlarms();document.querySelectorAll('#sldTa
 function setTab(t){SLD.tab=t;if(t==='P')setTimeout(renderProg);if(t==='K')setTimeout(renderCables);if(t==='L')setTimeout(renderLSTab);document.querySelectorAll('#sld [data-tab]').forEach(g=>g.style.display=g.dataset.tab===t?'':'none');
   document.querySelectorAll('#sldTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
 // nodeClass: met de topologiekleuring aan (07zf-topo.js) krijgt elk gevoed netdeel de kleur van zijn bron
-function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
+function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(SLD.rtuAny&&rtuNodes().has(n))return 'unkn';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
 function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',cls);});}
 function updateSLD(){
   if(SLD.topo){topoCompute();renderTopoLegend();}
   SLD.nodes.forEach(el=>el.setAttribute('class',el.dataset.c+' '+nodeClass(el.dataset.n)));
   for(const [id,c] of READY)if(!c())READY.delete(id);
-  for(const [id,els] of Object.entries(SLD.devs)){const d=D[id],lrm=lrPanel(id)===id?(d.lr==='L'?'L':'R'):null;els.forEach(el=>{if(lrm){const t=el.querySelector('.lrm');if(t&&t.textContent!==lrm)t.textContent=lrm;}el.classList.toggle('ready',READY.has(id));if(['cb','ds','es','lbs','lvs'].includes(d.type)){el.classList.toggle('closed',d.state===1);el.classList.toggle('open',d.state!==1);
-      const bl=el.querySelector('.blade');if(bl)bl.style.transform=d.state?'':'rotate(-35deg)';}
+  for(const [id,els] of Object.entries(SLD.devs)){const d=D[id],lrm=lrPanel(id)===id?(d.lr==='L'?'L':'R'):null;els.forEach(el=>{if(lrm){const t=el.querySelector('.lrm');if(t&&t.textContent!==lrm)t.textContent=lrm;}el.classList.toggle('ready',READY.has(id));if(['cb','ds','es','lbs','lvs'].includes(d.type)){const ds=SLD.rtuAny?shownState(id):d.state;el.classList.toggle('closed',ds===1);el.classList.toggle('open',ds!==1);
+      const bl=el.querySelector('.blade');if(bl)bl.style.transform=ds?'':'rotate(-35deg)';}
     el.classList.toggle('sel',id===SEL);});}
   const fx=(v,n=1)=>v.toFixed(n).replace('.',',');
   for(const L of LINES){const ln=SIM.lines[L];setM('ln'+L,ln.avail?`${fx(FLOW.lineP[L])} MW`:'GEEN SPANNING',ln.avail?'mh':'bad');}
@@ -135,6 +135,7 @@ function updateSLD(){
   setM('mpst',SIM.meppel.avail?`in bedrijf · ${fx(FLOW.U.MP,2)} kV`:'STORING',SIM.meppel.avail?'mh':'bad');setM('lnk',D['MS5-K'].state&&EN.has('MP3')?`nu ${fx(FD('MP3').P)} MW`:'open','mh');
   updateTabAlarms();
   FEEDERS.forEach(f=>{const on=EN.has(f.node);setM('f'+f.id,on?`${fx(f.P)} MW`:'UIT',on?(f.gen?'mh':'m'):'bad');setM('fc'+f.id,f.ring?'ring':f.gen?'productie':f.cust>=1000?`${fx(f.cust/1000)}k kl`:`${f.cust} kl`);});
+  markRender();   // markeringen en onbetrouwbare standen (07zj-mark.js)
 }
 
 // ============================================================ meldingen, toast, opdrachten
@@ -251,7 +252,7 @@ function renderDevPanel(){
   if(d.type==='es'&&BUS_BAND[d.a])sub.push(`<button data-act="sel:${d.a==='RC'?'W-T2':'W-T3'}">Inkomend veld</button>`,`<button data-act="sel:W-K">Koppeling W-K</button>`);
   if(d.type==='es'&&d.cb)sub.push(`<button data-act="sel:${d.cb}">Naar ${d.cb}</button>`);
   p.innerHTML=`<div class="dp-head"><div><div class="dp-id">${d.id}</div><div class="dp-type">${d.label}</div></div><button class="x" data-act="x" title="Sluiten (Esc)">✕</button></div>
-    <div class="dp-bay">${bayName(d)}</div><div class="dp-rows">${panelRows.map((r,i)=>`<div class="row"><span>${r[0]}</span><b data-r="${i}"></b></div>`).join('')}</div>${ctl}${sub.length?`<div class="dp-sub" style="flex-wrap:wrap">${sub.join('')}</div>`:''}`;
+    <div class="dp-bay">${bayName(d)}</div><div class="dp-rows">${panelRows.map((r,i)=>`<div class="row"><span>${r[0]}</span><b data-r="${i}"></b></div>`).join('')}</div>${ctl}${markButtons(d)}${sub.length?`<div class="dp-sub" style="flex-wrap:wrap">${sub.join('')}</div>`:''}`;
   p.classList.remove('hidden');refreshDevPanel();}
 function refreshDevPanel(){if(!SEL)return;const p=$('#devpanel'),d=D[SEL];
   p.querySelectorAll('[data-r]').forEach(el=>{const v=panelRows[+el.dataset.r][1]();if(el._v!==v){el._v=v;el.innerHTML=v;}});

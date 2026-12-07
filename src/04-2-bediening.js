@@ -29,6 +29,7 @@ function operate(id,to,opts={}){
   if(d.type==='lvs'&&!opts.crew&&!loc)return lsSwitchOrder(id,to);   // LS: lokaal of via een monteur
   if(MEP_IDS.has(id)&&loc&&!mpAllowed())return deny('Geen toestemming van Netbeheer Noord om in OS Meppel te schakelen – bel eerst (knop in het veldpaneel of F bij de deur)');
   {const lr=lrBlock(id,opts.local===false?false:undefined);if(lr)return deny(lr);}
+  {const mk=markBlock(id,loc||!!opts.crew);if(mk)return deny(mk);}   // markering of RTU zonder verbinding (07zj-mark.js)
   if(!scadaReach(id)&&!loc)return deny('SCADA-verbinding verbroken – loop erheen (V), zet het veld op LOKAAL (veldpaneel, E) en bedien het ter plaatse');
   if(to===1&&/-T$/.test(id)&&RING.stations.find(s=>s.id+'-T'===id)?.fuse)return deny('Zekeringen nog niet vervangen – wacht op de monteur');
   if(d.busy)return deny('Bediening loopt nog…');

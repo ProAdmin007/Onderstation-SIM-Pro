@@ -51,12 +51,12 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 | F6 | Read-back in de communicatie | operator | klein | ⏳ gepland |
 | F7 | Vier-ogenprincipe en bedrijfsvoeringslogboek | operator | middel | ⏳ gepland |
 | F8 | Alarmbeheer: kwitteren, prioriteiten, alarmlawine | operator | middel | ⏳ gepland |
-| F9 | Markeringen in SCADA en onbetrouwbare standen | operator | klein | ⏳ gepland |
+| F9 | Markeringen in SCADA en onbetrouwbare standen | operator | klein | ✅ klaar |
 | F10 | Wat-als-berekening en N-1-controle | operator | middel | ⏳ gepland |
 | F11 | Beperkte ploegen en piketdienst | beide | middel | ⏳ gepland |
 | F12 | Externe communicatie volgens protocol | operator | middel | ⏳ gepland |
 | F13 | SCADA als los venster (tweede scherm) | operator | klein | ⏳ gepland |
-| F14 | Trendgrafieken per meetwaarde | operator | klein | ⏳ gepland |
+| F14 | Trendgrafieken per meetwaarde | operator | klein | ✅ klaar |
 | F15 | Kortsluitmelders in de MS-stations | operator | middel | ⏳ gepland |
 | F16 | Verzoeken van TenneT: afschakelen en blindvermogen | operator | middel | ⏳ gepland |
 | F17 | Dienstplanning: gepland werk, onderhoud en weerswaarschuwingen | operator | middel | ⏳ gepland |
@@ -380,6 +380,8 @@ Een schakelprogramma wordt door een tweede bedrijfsvoerder gecontroleerd voordat
 
 #### F9. Markeringen in SCADA en onbetrouwbare standen
 
+> ✅ **Klaar:** markeerknoppen in het veldpaneel en een RTU-storing per MS-station met ? in SCADA (07zj-mark.js).
+
 Velden markeren als *in werkzaamheden*, *geaard* of *niet schakelen*, met een vergrendeling in SCADA zelf. Valt de communicatie met een station weg, dan toont SCADA een vraagteken in plaats van een stand en mag je niet op die waarde vertrouwen.
 
 #### F10. Wat-als-berekening en N-1-controle
@@ -403,6 +405,8 @@ Gesprekken met **TenneT** (110 kV), **Netbeheer Noord** (OS Meppel), de **gemeen
 Het schema openen in een apart browservenster, bijvoorbeeld op een tweede scherm, met de 3D-wereld op het eerste. Zo werkt een meldkamer echt. Beide vensters blijven gelijk lopen: schakelen, selecteren en alarmen werken in allebei.
 
 #### F14. Trendgrafieken per meetwaarde
+
+> ✅ **Klaar:** klik op een meetwaarde in SCADA, op 📈 in het tabblad Kabels of op een LS-spanning (07zi-trend.js).
 
 Klik op een meetwaarde (stroom, spanning, olietemperatuur, kabeltemperatuur, belasting van een distributietrafo) en zie het verloop van de afgelopen uren, met de grenswaarden erin. Zo zie je een oplopende temperatuur aankomen voordat het een alarm wordt. Bouwt voort op de tijdlijn die er al is.
 

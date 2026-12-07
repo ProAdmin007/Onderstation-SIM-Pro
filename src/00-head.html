@@ -93,6 +93,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .zoom{display:flex;align-items:center;gap:3px;margin-left:auto}
 .zoom span{font-family:var(--mono);font-size:10.5px;color:var(--text);min-width:38px;text-align:center}
 #scada .tabs{margin-left:6px}#scada .ph{padding:8px 8px;letter-spacing:.4px}#scada .zoom span{display:none}#scada .zoom{gap:2px}
+#trendWin{position:fixed;right:500px;bottom:84px;width:min(460px,94vw);background:rgba(13,17,22,.97);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;z-index:14;box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:12.5px}
+.tg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:move;margin-bottom:6px;font-size:13.5px}.tg-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tg-v{font:700 24px var(--mono,monospace)}.tg-v small{font-size:13px;color:var(--muted)}
+.tg-st{font-size:12px}.tg-st.ok{color:var(--green)}.tg-st.warn{color:var(--accent)}.tg-st.crit{color:var(--red)}.tg-tr{color:var(--muted);font-size:12px;margin-left:auto}.tg-eta{margin:6px 0 2px;padding:5px 8px;border-left:3px solid var(--accent);background:#1a1f16;font-size:12px}
+.tg-svg{width:100%;height:auto;display:block;margin-top:6px}.tg-grid{stroke:rgba(255,255,255,.06)}.tg-ax{fill:#8d99a6;font:10px var(--mono,monospace)}.tg-tv{fill:#e6ebef;font:700 11px var(--mono,monospace)}.tg-line{fill:none;stroke:#4ea3ff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tg-dot{fill:#4ea3ff;stroke:#0d1116;stroke-width:2}.tg-lim{stroke-width:1.2;stroke-dasharray:5 4}.tg-lim.warn{stroke:var(--accent)}.tg-lim.crit{stroke:var(--red)}.tg-cross{stroke:rgba(255,255,255,.35)}.tg-tip{fill:#1b222a;stroke:#33404c}.tg-hit{cursor:crosshair}
+.tg-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}.tg-rel,.tg-rng{display:flex;gap:4px}.tg-foot .on{background:var(--accent);color:#111}.tg-empty{padding:18px 4px;color:var(--muted)}
+#sld .unkn{stroke:#6b7480;stroke-dasharray:2 3} #sld .arrow.unkn{fill:#6b7480} #sld .unk{opacity:.6} #sld .mkb{font:700 11px sans-serif;fill:#ffb020;pointer-events:none} #sld .mkb.nietsch{fill:#ff4d4d} #sld .mkb.aarde{fill:#ffd400} #sld .mkb.unkb{fill:#c9d1d9} #sld text.unkm{fill:#8d99a6;font-style:italic}
+.dp-mark{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 14px 10px;font-size:11.5px;color:var(--muted)}.dp-mark span{width:100%}.dp-mark .on{background:var(--accent);color:#111}.dp-unk{margin:0 14px 10px;padding:5px 8px;border-left:3px solid #8d99a6;background:#161b21;font-size:11.5px}
+#sld .trk{cursor:pointer}#sld text.trk:hover{text-decoration:underline}#lsWin .trl{cursor:pointer;text-decoration:underline dotted}
 .bk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.bk-msg{font-size:12.5px;color:var(--muted);flex:1 1 260px}
 .legend{display:flex;flex-wrap:wrap;gap:3px 8px;padding:8px 10px 10px;font-size:10px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
@@ -476,6 +485,7 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 <div id="kit" class="hidden"></div>
 <div id="keys" class="hidden"></div>
 <div id="explWin" class="hidden"></div>
+<div id="trendWin" class="hidden"></div>
 <div id="lsWin" class="hidden"></div>
 <div id="recWin" class="hidden"></div>
 <div id="slotWin" class="hidden"></div>

@@ -93,6 +93,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .zoom{display:flex;align-items:center;gap:3px;margin-left:auto}
 .zoom span{font-family:var(--mono);font-size:10.5px;color:var(--text);min-width:38px;text-align:center}
 #scada .tabs{margin-left:6px}#scada .ph{padding:8px 8px;letter-spacing:.4px}#scada .zoom span{display:none}#scada .zoom{gap:2px}
+#trendWin{position:fixed;right:500px;bottom:84px;width:min(460px,94vw);background:rgba(13,17,22,.97);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;z-index:14;box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:12.5px}
+.tg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:move;margin-bottom:6px;font-size:13.5px}.tg-now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.tg-v{font:700 24px var(--mono,monospace)}.tg-v small{font-size:13px;color:var(--muted)}
+.tg-st{font-size:12px}.tg-st.ok{color:var(--green)}.tg-st.warn{color:var(--accent)}.tg-st.crit{color:var(--red)}.tg-tr{color:var(--muted);font-size:12px;margin-left:auto}.tg-eta{margin:6px 0 2px;padding:5px 8px;border-left:3px solid var(--accent);background:#1a1f16;font-size:12px}
+.tg-svg{width:100%;height:auto;display:block;margin-top:6px}.tg-grid{stroke:rgba(255,255,255,.06)}.tg-ax{fill:#8d99a6;font:10px var(--mono,monospace)}.tg-tv{fill:#e6ebef;font:700 11px var(--mono,monospace)}.tg-line{fill:none;stroke:#4ea3ff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tg-dot{fill:#4ea3ff;stroke:#0d1116;stroke-width:2}.tg-lim{stroke-width:1.2;stroke-dasharray:5 4}.tg-lim.warn{stroke:var(--accent)}.tg-lim.crit{stroke:var(--red)}.tg-cross{stroke:rgba(255,255,255,.35)}.tg-tip{fill:#1b222a;stroke:#33404c}.tg-hit{cursor:crosshair}
+.tg-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}.tg-rel,.tg-rng{display:flex;gap:4px}.tg-foot .on{background:var(--accent);color:#111}.tg-empty{padding:18px 4px;color:var(--muted)}
+#sld .unkn{stroke:#6b7480;stroke-dasharray:2 3} #sld .arrow.unkn{fill:#6b7480} #sld .unk{opacity:.6} #sld .mkb{font:700 11px sans-serif;fill:#ffb020;pointer-events:none} #sld .mkb.nietsch{fill:#ff4d4d} #sld .mkb.aarde{fill:#ffd400} #sld .mkb.unkb{fill:#c9d1d9} #sld text.unkm{fill:#8d99a6;font-style:italic}
+.dp-mark{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 14px 10px;font-size:11.5px;color:var(--muted)}.dp-mark span{width:100%}.dp-mark .on{background:var(--accent);color:#111}.dp-unk{margin:0 14px 10px;padding:5px 8px;border-left:3px solid #8d99a6;background:#161b21;font-size:11.5px}
+#sld .trk{cursor:pointer}#sld text.trk:hover{text-decoration:underline}#lsWin .trl{cursor:pointer;text-decoration:underline dotted}
 .bk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.bk-msg{font-size:12.5px;color:var(--muted);flex:1 1 260px}
 .legend{display:flex;flex-wrap:wrap;gap:3px 8px;padding:8px 10px 10px;font-size:10px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
@@ -476,6 +485,7 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 <div id="kit" class="hidden"></div>
 <div id="keys" class="hidden"></div>
 <div id="explWin" class="hidden"></div>
+<div id="trendWin" class="hidden"></div>
 <div id="lsWin" class="hidden"></div>
 <div id="recWin" class="hidden"></div>
 <div id="slotWin" class="hidden"></div>
@@ -2212,6 +2222,7 @@ function operate(id,to,opts={}){
   if(d.type==='lvs'&&!opts.crew&&!loc)return lsSwitchOrder(id,to);   // LS: lokaal of via een monteur
   if(MEP_IDS.has(id)&&loc&&!mpAllowed())return deny('Geen toestemming van Netbeheer Noord om in OS Meppel te schakelen – bel eerst (knop in het veldpaneel of F bij de deur)');
   {const lr=lrBlock(id,opts.local===false?false:undefined);if(lr)return deny(lr);}
+  {const mk=markBlock(id,loc||!!opts.crew);if(mk)return deny(mk);}   // markering of RTU zonder verbinding (07zj-mark.js)
   if(!scadaReach(id)&&!loc)return deny('SCADA-verbinding verbroken – loop erheen (V), zet het veld op LOKAAL (veldpaneel, E) en bedien het ter plaatse');
   if(to===1&&/-T$/.test(id)&&RING.stations.find(s=>s.id+'-T'===id)?.fuse)return deny('Zekeringen nog niet vervangen – wacht op de monteur');
   if(d.busy)return deny('Bediening loopt nog…');
@@ -2400,7 +2411,8 @@ function shortCircuit(f,Ik){const tf=feederT(f,Ik),T=incOf(f),ti=incT(T,Ik),pre=
 function meppelFault(){if(!SIM.meppel.avail)return feederFault();Object.assign(SIM.meppel,{avail:false,reason:'storing 110 kV-zijde (Netbeheer Noord)'});
   pushAlarm('Netbeheer Noord: storing in OS Meppel aan de 110 kV-kant – de velden MP1–MP3 zijn spanningsloos. Herstel door Netbeheer Noord','crit');
   addTimer(rnd(12,25),()=>{Object.assign(SIM.meppel,{avail:true,reason:''});readyNotice('Netbeheer Noord: OS Meppel weer onder spanning – controleer uw velden MP1–MP3',null);refreshAll();});refreshAll();}
-function randomEvent(){const r=Math.random();if(Math.random()<0.06)return Math.random()<0.5?copperTheft():trafoFire();   // storingen in een MS-station
+function randomEvent(){const r=Math.random();if(r>0.955&&r<=0.97&&rtuFail())return;   // RTU van een MS-station zonder verbinding (07zj-mark.js)
+  if(Math.random()<0.06)return Math.random()<0.5?copperTheft():trafoFire();   // storingen in een MS-station
   if(r>0.97)return meppelFault();if(r<(WX.cur.thunder>0.5?0.65:0.3))return lineFault();if(r<0.62)return feederFault();if(r<0.72)return Math.random()<0.25?nulFault():lvFault();if(r<0.78&&!EF.on)return earthFault();
   if(r<0.84&&!GAME.flags.busf){GAME.flags.busf=true;return busFault(pick(['RC','RD','RB']));}return trafoFault();}
 function lineFault(forceL,forcePerm){const c=LINES.filter(L=>SIM.lines[L].avail&&!SIM.lines[L].maint&&D[L+'-Q0'].state===1&&(!forceL||L===forceL));if(!c.length)return forceL?null:feederFault();const L=pick(c),ln=SIM.lines[L];
@@ -2927,7 +2939,7 @@ function lsTick(dm){if(!dm)return;
       if(!g.ovWarn||SIM.t-g.ovWarn>60){g.ovWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: ${Math.round(U)} V (max. 253 V) – omvormers van zonnepanelen schakelen af. Verlaag de vaste trap van de distributietrafo (LS-venster, N)`,'warn');}
       if(!g.pvCall||SIM.t-g.pvCall>60){g.pvCall=SIM.t;callFrom(g,'pv');}}}else if(U<=U_MAX)g.ovT=0;
     if(U>0&&U<U_MIN){GAME.score-=dm*0.4;g.uvT=(g.uvT||0)+dm;if(g.uvT>2&&(!g.uvWarn||SIM.t-g.uvWarn>60)){g.uvWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: onderspanning ${Math.round(U)} V (min. 207 V) – verhoog de vaste trap of verlaag de belasting`,'warn');}}else g.uvT=0;});
-  meterTick(dm);   // slimme meters: last gasp (07zd-meters.js)
+  markTick();meterTick(dm);   // slimme meters: last gasp (07zd-meters.js)
   // herstelbonus, rotatie en hersteltijden
   let bonus=0,rot=0;const lang=[];
   CONS.forEach(c=>{if(c.gen||!c.cust)return;const off=!c.backfed&&!EN.has(c.node);
@@ -4576,14 +4588,14 @@ function updateTabAlarms(){const a=tabAlarms();document.querySelectorAll('#sldTa
 function setTab(t){SLD.tab=t;if(t==='P')setTimeout(renderProg);if(t==='K')setTimeout(renderCables);if(t==='L')setTimeout(renderLSTab);document.querySelectorAll('#sld [data-tab]').forEach(g=>g.style.display=g.dataset.tab===t?'':'none');
   document.querySelectorAll('#sldTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
 // nodeClass: met de topologiekleuring aan (07zf-topo.js) krijgt elk gevoed netdeel de kleur van zijn bron
-function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
+function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(SLD.rtuAny&&rtuNodes().has(n))return 'unkn';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
 function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',cls);});}
 function updateSLD(){
   if(SLD.topo){topoCompute();renderTopoLegend();}
   SLD.nodes.forEach(el=>el.setAttribute('class',el.dataset.c+' '+nodeClass(el.dataset.n)));
   for(const [id,c] of READY)if(!c())READY.delete(id);
-  for(const [id,els] of Object.entries(SLD.devs)){const d=D[id],lrm=lrPanel(id)===id?(d.lr==='L'?'L':'R'):null;els.forEach(el=>{if(lrm){const t=el.querySelector('.lrm');if(t&&t.textContent!==lrm)t.textContent=lrm;}el.classList.toggle('ready',READY.has(id));if(['cb','ds','es','lbs','lvs'].includes(d.type)){el.classList.toggle('closed',d.state===1);el.classList.toggle('open',d.state!==1);
-      const bl=el.querySelector('.blade');if(bl)bl.style.transform=d.state?'':'rotate(-35deg)';}
+  for(const [id,els] of Object.entries(SLD.devs)){const d=D[id],lrm=lrPanel(id)===id?(d.lr==='L'?'L':'R'):null;els.forEach(el=>{if(lrm){const t=el.querySelector('.lrm');if(t&&t.textContent!==lrm)t.textContent=lrm;}el.classList.toggle('ready',READY.has(id));if(['cb','ds','es','lbs','lvs'].includes(d.type)){const ds=SLD.rtuAny?shownState(id):d.state;el.classList.toggle('closed',ds===1);el.classList.toggle('open',ds!==1);
+      const bl=el.querySelector('.blade');if(bl)bl.style.transform=ds?'':'rotate(-35deg)';}
     el.classList.toggle('sel',id===SEL);});}
   const fx=(v,n=1)=>v.toFixed(n).replace('.',',');
   for(const L of LINES){const ln=SIM.lines[L];setM('ln'+L,ln.avail?`${fx(FLOW.lineP[L])} MW`:'GEEN SPANNING',ln.avail?'mh':'bad');}
@@ -4602,6 +4614,7 @@ function updateSLD(){
   setM('mpst',SIM.meppel.avail?`in bedrijf · ${fx(FLOW.U.MP,2)} kV`:'STORING',SIM.meppel.avail?'mh':'bad');setM('lnk',D['MS5-K'].state&&EN.has('MP3')?`nu ${fx(FD('MP3').P)} MW`:'open','mh');
   updateTabAlarms();
   FEEDERS.forEach(f=>{const on=EN.has(f.node);setM('f'+f.id,on?`${fx(f.P)} MW`:'UIT',on?(f.gen?'mh':'m'):'bad');setM('fc'+f.id,f.ring?'ring':f.gen?'productie':f.cust>=1000?`${fx(f.cust/1000)}k kl`:`${f.cust} kl`);});
+  markRender();   // markeringen en onbetrouwbare standen (07zj-mark.js)
 }
 
 // ============================================================ meldingen, toast, opdrachten
@@ -4718,7 +4731,7 @@ function renderDevPanel(){
   if(d.type==='es'&&BUS_BAND[d.a])sub.push(`<button data-act="sel:${d.a==='RC'?'W-T2':'W-T3'}">Inkomend veld</button>`,`<button data-act="sel:W-K">Koppeling W-K</button>`);
   if(d.type==='es'&&d.cb)sub.push(`<button data-act="sel:${d.cb}">Naar ${d.cb}</button>`);
   p.innerHTML=`<div class="dp-head"><div><div class="dp-id">${d.id}</div><div class="dp-type">${d.label}</div></div><button class="x" data-act="x" title="Sluiten (Esc)">✕</button></div>
-    <div class="dp-bay">${bayName(d)}</div><div class="dp-rows">${panelRows.map((r,i)=>`<div class="row"><span>${r[0]}</span><b data-r="${i}"></b></div>`).join('')}</div>${ctl}${sub.length?`<div class="dp-sub" style="flex-wrap:wrap">${sub.join('')}</div>`:''}`;
+    <div class="dp-bay">${bayName(d)}</div><div class="dp-rows">${panelRows.map((r,i)=>`<div class="row"><span>${r[0]}</span><b data-r="${i}"></b></div>`).join('')}</div>${ctl}${markButtons(d)}${sub.length?`<div class="dp-sub" style="flex-wrap:wrap">${sub.join('')}</div>`:''}`;
   p.classList.remove('hidden');refreshDevPanel();}
 function refreshDevPanel(){if(!SEL)return;const p=$('#devpanel'),d=D[SEL];
   p.querySelectorAll('[data-r]').forEach(el=>{const v=panelRows[+el.dataset.r][1]();if(el._v!==v){el._v=v;el.innerHTML=v;}});
@@ -5259,7 +5272,8 @@ const snapState=()=>({sw:REC.ids.map(id=>D[id].state).join(''),la:LINES.map(L=>S
   rf:RING.secs.map(s=>s.fault?1:0).join(''),tb:TR.map(T=>D[T].blocked?1:0).join(''),r:D.T3.ratio,dm:RING.stations.filter(s=>s.damaged).map(s=>s.id+'|'+s.damaged).join(',')});
 function recTick(){if(GAME.ended||!$('#intro').classList.contains('hidden')||RP.on)return;const m=Math.floor(SIM.t);if(m===REC.lastM)return;REC.lastM=m;
   REC.ids??=Object.values(D).filter(d=>['cb','ds','es','lbs','lvs'].includes(d.type)).map(d=>d.id);
-  REC.samples.push({t:SIM.t,off:SIM.off,cml:Math.round(SIM.cml),score:Math.round(GAME.score),l10:FLOW.load,l20:FLOW.load20,...snapState()});}
+  REC.samples.push({t:SIM.t,off:SIM.off,cml:Math.round(SIM.cml),score:Math.round(GAME.score),l10:FLOW.load,l20:FLOW.load20,...snapState()});
+  trendTick();}   // trendgrafieken (07zi-trend.js)
 function recEvent(t,level,text,pts){if(!REC||!RP||RP.on||!$('#intro').classList.contains('hidden'))return;REC.events.push({t,level,text,pts});if(REC.events.length>3000)REC.events.shift();}
 function applyState(s){[...s.sw].forEach((c,i)=>{D[REC.ids[i]].state=+c;});LINES.forEach((L,i)=>{SIM.lines[L].avail=s.la[i]==='1';});
   for(const k in BUSF)delete BUSF[k];s.bf.split(',').filter(Boolean).forEach(b=>BUSF[b]=true);
@@ -5559,24 +5573,25 @@ applyGfx();
 const tC=t=>t==null?'':`<tspan style="fill:${t>CABLE.max?'var(--red)':t>CABLE.warn?'var(--accent)':'inherit'}">${Math.round(t)}°C</tspan>`;
 function renderCables(){const g=$('#cabG');if(!g||SLD.tab!=='K')return;const o=[],X0=16,XB=262,XW=150,XP=456;let y=22;
   const fx2=v=>v.toFixed(2).replace('.',','),col=k=>k>1?'var(--red)':k>0.85?'var(--accent)':'var(--green)';
-  const row=(name,sub,info,k,extra='',tip='')=>{const w=Math.max(0,Math.min(1.25,k))/1.25*XW;
+  const row=(name,sub,info,k,extra='',tip='',tk='')=>{const w=Math.max(0,Math.min(1.25,k))/1.25*XW;
     o.push(`<g class="cab" ${extra}>${tip?`<title>${tip}</title>`:''}<rect x="${X0-4}" y="${y-11}" width="452" height="15" rx="3" fill="transparent"/>`,
       `<text x="${X0}" y="${y}" class="fs" style="fill:#d6dde4">${name}</text>`,sub?`<text x="${X0+122}" y="${y}" class="fs dl">${sub}</text>`:'',
       `<text x="${XB-6}" y="${y}" text-anchor="end" class="fs">${info}</text>`,
       `<rect x="${XB}" y="${y-8}" width="${XW}" height="8" rx="2" fill="rgba(255,255,255,.07)"/><line x1="${XB+XW/1.25}" x2="${XB+XW/1.25}" y1="${y-10}" y2="${y+2}" stroke="rgba(255,255,255,.35)"/>`,
       k>0?`<rect x="${XB}" y="${y-8}" width="${w.toFixed(1)}" height="8" rx="2" style="fill:${col(k)}"/>`:'',
-      `<text x="${XP}" y="${y}" text-anchor="end" class="fs" style="fill:${k>0?col(k):'var(--muted)'}">${k>0?Math.round(k*100)+'%':'—'}</text></g>`);y+=16;};
+      `<text x="${XP}" y="${y}" text-anchor="end" class="fs" style="fill:${k>0?col(k):'var(--muted)'}">${k>0?Math.round(k*100)+'%':'—'}</text>`,
+      tk?`<text x="469" y="${y}" text-anchor="end" class="fs trk" data-trend="${tk}"><title>Trend</title>📈</text>`:'','</g>');y+=16;};
   const head=t=>{y+=6;o.push(`<text x="${X0-4}" y="${y}" class="h">${t}</text>`);y+=14;};
   o.push(`<text x="235" y="${y-6}" text-anchor="middle" class="h">BELASTING PER KABEL</text>`,`<text x="235" y="${y+7}" text-anchor="middle" class="fs dl">stroom/rating · spanning · temperatuur (max. 90 °C) · streep = 100%</text>`);y+=14;
   RINGS.forEach(rg=>{head(`${rg.name.toUpperCase()} · normaal-open ${rg.nop}`);
     RING.secs.filter(s=>s.ring===rg).forEach(s=>{const on=EN.has(s.node),u=FLOW.UN?.[s.node],st=s.b||s.a;
       const info=s.fault?'<tspan style="fill:var(--red)">⚡ kabelfout</tspan>':on?`${Math.round(s.I)}/${s.rate} A · ${u?fx2(u)+' kV':''} · ${tC(s.temp)}`:'<tspan style="fill:var(--muted)">spanningsloos</tspan>';
-      row(`${s.a||'OS'} – ${s.b||'OS'}${s.a&&s.b?'':' (kop)'}`,'',info,on&&!s.fault?s.load:0,`data-cab="${st}"`,`Kabel ${secName(s)}: ${Math.round(s.I)} A van ${s.rate} A`);});});
+      row(`${s.a||'OS'} – ${s.b||'OS'}${s.a&&s.b?'':' (kop)'}`,'',info,on&&!s.fault?s.load:0,`data-cab="${st}"`,`Kabel ${secName(s)}: ${Math.round(s.I)} A van ${s.rate} A`,'sk'+s.id);});});
   head('UITGAANDE VELDKABELS');
   FEEDERS.filter(f=>!f.ring).forEach(f=>{const on=EN.has(f.node),I=D[f.cb].I,rA=f.rate*kA(f.bus),k=on?I/rA:0;
-    row(`${f.cb} ${f.short}`,'',on?`${Math.round(I)}/${Math.round(rA)} A${f.gen?(f.P<0?' (terug)':''):' · '+tC(f.temp)}`:'<tspan style="fill:var(--muted)">uit</tspan>',k,`data-dev="${f.cb}"`);});
+    row(`${f.cb} ${f.short}`,'',on?`${Math.round(I)}/${Math.round(rA)} A${f.gen?(f.P<0?' (terug)':''):' · '+tC(f.temp)}`:'<tspan style="fill:var(--muted)">uit</tspan>',k,`data-dev="${f.cb}"`,'',f.gen?'fI'+f.id:'ft'+f.id);});
   head('DISTRIBUTIETRAFO\'S IN DE MS-STATIONS');
-  RING.stations.forEach(s=>{const on=EN.has(s.node+'v');row(`${s.id} ${s.short}`,'',on?`${Math.round(s.P*1000)} kW / ${s.kva} kVA`:'<tspan style="fill:var(--muted)">spanningsloos</tspan>',on?s.trLoad||0:0,`data-cab="${s.id}"`);});
+  RING.stations.forEach(s=>{const on=EN.has(s.node+'v');row(`${s.id} ${s.short}`,'',on?`${Math.round(s.P*1000)} kW / ${s.kva} kVA`:'<tspan style="fill:var(--muted)">spanningsloos</tspan>',on?s.trLoad||0:0,`data-cab="${s.id}"`,'','sl'+s.id);});
   g.innerHTML=o.join('');}
 $('#sld').addEventListener('click',e=>{const c=e.target.closest('[data-cab]');if(c)return selectDevice(c.dataset.cab);const d=e.target.closest('.cab[data-dev]');if(d)selectDevice(d.dataset.dev);});
 
@@ -5595,7 +5610,7 @@ const BASE0=new Map(CONS.map(c=>[c.id,c.base]));   // normale belasting per afne
 const KEYS={dev:['lr','lrLock','state','ops','wear','refusals','year','wearWarn','oil','tap','avr','fans','fanFail','blocked','resettable','blockText','blockKind','ratio','gas','hot'],
   feed:['eta','etaAt','aOff','aOffAt','lsOff','lsOffAt','lsManual','shed','called','relay','relayYear','relayKnown','fault','outFrac','clp','offSince','oc','temp','hotWarn','backfed','interruptible','base','unplanned','wait','wasOn'],
   lvg:['nul','pvTrip','ovAt','lsOff','lsOffAt','lsManual','shed','called','outFrac','lvf','backfed','cut','base','offSince','clp'],sec:['fault','located','temp','ovl','hot','spot','repairAt','meas'],
-  st:['theft','burn','efFlag','tapLv','gs','eta','etaAt','aOff','aOffAt','ovFixed','flag','damaged','evac','fuse','genset','trOt','trWarn','unplanned','wait','wasOn']};
+  st:['theft','burn','efFlag','tapLv','gs','eta','etaAt','aOff','aOffAt','ovFixed','flag','damaged','evac','fuse','genset','trOt','trWarn','unplanned','wait','wasOn','rtuUntil','rtuSnap']};
 const grab=(o,keys)=>{const r={};keys.forEach(k=>{if(o[k]!==undefined)r[k]=o[k];});return r;};
 const canSave=()=>['free','day','eve'].includes(GAME.mode)&&!GAME.ended&&!RP.on&&$('#intro').classList.contains('hidden');
 // ---- werkopdracht: welk soort opdracht en met welke keuzes, zodat hij exact opnieuw te maken is
@@ -5619,7 +5634,7 @@ function taskLoad(s){if(!s)return;
 function saveGame(silent,slot){if(!canSave())return false;slot=slot||(silent?'auto':SAVE_SLOT);
   const data={v:SAVE_V,slot,at:Date.now(),mode:GAME.mode,diff:GAME.diff,rly:JSON.parse(JSON.stringify(RLY)),mpUntil:MP_ACCESS.until,season:Object.keys(SEASONS).find(k=>SEASONS[k]===SEASON),
     SIM:{...grab(SIM,['t','speed','cml','incidents','tasksDone','nextEvent','nextTaskAt','interlock']),lines:JSON.parse(JSON.stringify(SIM.lines)),meppel:{...SIM.meppel}},
-    GAME:{...grab(GAME,['score','stats','flags','endT','t0','countdown','planCb','hold']),obj:GAME.obj.map(o=>o.state)},
+    GAME:{...grab(GAME,['score','stats','flags','marks','endT','t0','countdown','planCb','hold']),obj:GAME.obj.map(o=>o.state)},
     ho:GAME.handover?GAME.handover.items.map(i=>({id:i.id,done:!!i.done,f:grab(i,['L','until'])})):null,hoOp:GAME.handover?.op,
     D:Object.fromEntries(Object.values(D).map(d=>[d.id,grab(d,KEYS.dev)])),F:Object.fromEntries(FEEDERS.map(f=>[f.id,grab(f,KEYS.feed)])),
     LV:Object.fromEntries(LVG.map(g=>[g.id,grab(g,KEYS.lvg)])),SEC:Object.fromEntries(RING.secs.map(s=>[s.id,grab(s,KEYS.sec)])),
@@ -5812,7 +5827,7 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
   const tabs=RING.stations.map(x=>`<button class="mini ${x.id===lsSt?'on':''} ${stationLive(x)?'':'off'}" data-lst="${x.id}">${x.id}${stationLive(x)?'':' ⚠'}${x.gs?' ◆':''}</button>`).join('');
   const grows=s.groups.map((g,j)=>{const d=D[g.id],o=pend(o=>o.kind==='sw'&&o.args.id===g.id);
     return `<tr><td><b>G${j+1}</b><span>${g.name}</span>${g.lvf?.gasp?`<span class="bad">📶 last gasp: ${g.lvf.gn} meters zonder spanning</span>`:''}${g.nul&&(g.nul.gasp||g.nul.disp)?`<span class="bad">⚠ nulbreuk${g.nul.rep?` · reparatie tot ${fmtClock(g.nul.rep)}`:''}</span>`:''}</td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
-      <td class="pv ${vcls(g)}">${g.U?Math.round(g.U)+' V':'—'}${(r=>r&&r[1]-r[0]>=2?`<span>meters ${r[0]}–${r[1]} V</span>`:'')(meterRange(g))}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
+      <td class="pv ${vcls(g)}"><span class="trl" data-trend="lu${g.id}" title="Trend van de spanning">${g.U?Math.round(g.U)+' V':'—'}</span>${(r=>r&&r[1]-r[0]>=2?`<span>meters ${r[0]}–${r[1]} V</span>`:'')(meterRange(g))}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
       <td>${d.state?'<b style="color:var(--green)">IN</b>':'<b class="dl">UIT</b>'}${g.backfed&&s.gs?' <span class="warnc">◆</span>':''}</td>
       <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}${g.nul&&(g.nul.gasp||g.nul.safe)?(g.nul.disp?' <span class="warnc">spoedmonteur nulbreuk</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: nulbreuk (spoed)</button>`):''}${g.lvf?.gasp?(g.lvf.disp?' <span class="warnc">storingsmonteur onderweg</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: storing zoeken</button>`):''}</td></tr>`;}).join('');
   const links=LS_LINKS.filter(d=>D[d.a].bay===s.id||D[d.b].bay===s.id).map(d=>{const o=pend(o=>o.kind==='sw'&&o.args.id===d.id);
@@ -5979,6 +5994,7 @@ function activeFaults(){const o=[],add=(key,sev,title,detail,go,cust=0)=>o.push(
     if(s.gs?.state==='trip')add('gs'+s.id,'crit',`Noodaggregaat ${s.id} uitgevallen`,'overbelast – schakel straten af en herstart (N)',{tab:'L'});});
   stationFaults(add);   // koperdiefstal en trafobrand
   meterFaults(add);     // LS-storingen gemeld door slimme meters
+  markFaults(add);      // RTU zonder verbinding
   KLIC.jobs.forEach(j=>{if(!j.marked)add('kl'+j.id,'warn',`Graafwerk bij ${j.where}: ${j.c.name}`,`${j.firm} ${j.state==='plan'?`begint ${fmtClock(j.start)}`:'graaft nu'} – ${j.order?'monteur onderweg om aan te wijzen':'klik om de kaart te openen'}`,{klic:j.id});});
   const now=new Set(o.map(x=>x.key));for(const k in FSEEN)if(!now.has(k))delete FSEEN[k];o.forEach(x=>{FSEEN[x.key]??=SIM.t;x.since=FSEEN[x.key];});
   return o.sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||a.since-b.since);}
@@ -7046,7 +7062,7 @@ function gisDrawExtra(g,cv){const s=TAB.zoom,now=performance.now();
 // ============================================================ updatecontrole in het hoofdmenu: is er op GitHub een nieuwere versie?
 // De build zet een vingerafdruk in BUILD_ID (tests/stamp.mjs) en houdt version.json bij met eerdere versies.
 // Staat onze versie bij de eerdere versies op GitHub, dan is er een update; staat hij er niet in, dan is het eigen (nieuwer) werk.
-const BUILD_ID='06c6075112c9';
+const BUILD_ID='a81b06ba7e44';
 const UPD_REPO='https://github.com/ProAdmin007/Onderstation-SIM-Pro';
 const UPD_URL='https://raw.githubusercontent.com/ProAdmin007/Onderstation-SIM-Pro/main/version.json';
 // toestand van de controle: idle, bezig, actueel, nieuw, eigen of fout
@@ -7731,6 +7747,152 @@ function nulFaults(add){LVG.forEach(g=>{const N=g.nul;if(!N||(!N.gasp&&!N.disp&&
   add('nb'+g.id,'crit',`Nulbreuk ${g.st.id} ${g.name}`,det,{tab:'L'},off?g.cust:0);});}
 
 
+// ============================================================ trendgrafieken per meetwaarde (roadmap F14)
+// Elke spelminuut (vanuit recTick) wordt een vaste set meetwaarden vastgelegd, tot 24 uur terug.
+// Klik in SCADA op een meetwaarde (of op 📈 in het tabblad Kabels, of op een spanning in het LS-venster) voor het verloop,
+// met de grenswaarden erin en een schatting wanneer de grens bij deze stijging bereikt wordt.
+const TREND={t:[],s:{},key:null,range:4,defs:null,marked:false,hover:null};
+const TREND_MAX=1440;
+// definities: sleutel → naam, eenheid, decimalen, waarde (null = geen meting), grenzen en verwante reeksen (knoppen in het venster)
+function trendDefs(){if(TREND.defs)return TREND.defs;const D2={},add=(k,o)=>{D2[k]=o;};
+  const cab=[{v:CABLE.warn,lvl:'warn',t:'waarschuwing'},{v:CABLE.max,lvl:'crit',t:'max. 90 °C'}];
+  TR.forEach(T=>{const g=['tr'+T,'to'+T];
+    add('tr'+T,{name:`${T} · belasting`,short:'belasting',unit:'%',dec:0,g,get:()=>{const t=D[T];return EN.has(T+'h')?t.S/(t.fans&&!t.fanFail?t.rAF:t.rON)*100:null;},lim:()=>[{v:100,lvl:'crit',t:'nominaal vermogen'}]});
+    add('to'+T,{name:`${T} · olietemperatuur`,short:'olie',unit:'°C',dec:0,g,get:()=>D[T].oil,lim:()=>[{v:90,lvl:'warn',t:'alarm'},{v:105,lvl:'crit',t:'gasvorming'}]});});
+  add('bb',{name:'110 kV-rail · spanning',short:'spanning',unit:'kV',dec:1,get:()=>EN.has('BB')?FLOW.U110:null,lim:()=>[]});
+  LINES.forEach(L=>add('ln'+L,{name:`Lijn ${L} ${SIM.lines[L].name} · vermogen`,short:'vermogen',unit:'MW',dec:1,get:()=>SIM.lines[L].avail?FLOW.lineP[L]:null,lim:()=>[]}));
+  BUS_IDS.forEach(b=>{const B=BUSES[b];add(b,{name:`Rail ${B.nm} · spanning`,short:'spanning',unit:'kV',dec:2,get:()=>EN.has(b)?FLOW.U[b]:null,
+    lim:()=>[{v:B.band[0],lvl:'warn',t:'ondergrens',lo:true},{v:B.band[1],lvl:'warn',t:'bovengrens'}]});});
+  FEEDERS.forEach(f=>{const hasT=!f.gen,g=hasT?['fI'+f.id,'ft'+f.id]:null;
+    add('fI'+f.id,{name:`${f.cb} ${f.name} · stroom`,short:'stroom',unit:'A',dec:0,g,get:()=>EN.has(f.node)?Math.abs(D[f.cb].I):null,lim:()=>[{v:f.rate*kA(f.bus),lvl:'crit',t:'rating'}]});
+    if(hasT)add('ft'+f.id,{name:`${f.cb} ${f.name} · kabeltemperatuur`,short:'temperatuur',unit:'°C',dec:0,g,get:()=>f.temp??null,lim:()=>cab});});
+  RING.secs.forEach(s=>{const g=['si'+s.id,'sk'+s.id],nm=secName(s);
+    add('si'+s.id,{name:`Kabel ${nm} · stroom`,short:'stroom',unit:'A',dec:0,g,get:()=>EN.has(s.node)&&!s.fault?s.I:null,lim:()=>[{v:s.rate,lvl:'crit',t:'rating'}]});
+    add('sk'+s.id,{name:`Kabel ${nm} · temperatuur`,short:'temperatuur',unit:'°C',dec:0,g,get:()=>s.temp??null,lim:()=>cab});});
+  RING.stations.forEach(s=>{const g=['sl'+s.id,'su'+s.id];
+    add('sl'+s.id,{name:`${s.id} ${s.name} · distributietrafo`,short:'trafobelasting',unit:'%',dec:0,g,get:()=>EN.has(s.node+'v')?Math.abs(s.trLoad||0)*100:null,lim:()=>[{v:100,lvl:'crit',t:`${s.kva} kVA`}]});
+    add('su'+s.id,{name:`${s.id} ${s.name} · spanning 10 kV`,short:'spanning',unit:'kV',dec:2,g,get:()=>EN.has(s.node)?nodeU(s.node):null,lim:()=>[{v:9.9,lvl:'warn',t:'te laag',lo:true}]});});
+  LVG.filter(x=>x.cust>0&&x.kind!=='ovl').forEach(x=>add('lu'+x.id,{name:`${x.st.id} ${x.name} · spanning LS`,short:'spanning',unit:'V',dec:0,get:()=>x.U||null,
+    lim:()=>[{v:U_MIN,lvl:'crit',t:'min. 207 V',lo:true},{v:U_MAX,lvl:'crit',t:'max. 253 V'}]}));
+  return TREND.defs=D2;}
+// sleutel van een meetwaarde in het SCADA-schema (data-m) naar een trendreeks
+function trendKeyOf(m){const d=trendDefs();if(d[m])return m;let r;
+  if((r=m.match(/^stp(.+)$/)))return 'sl'+r[1];if((r=m.match(/^stu(.+)$/)))return 'su'+r[1];if((r=m.match(/^fa(.+)$/))&&d['fI'+r[1]])return 'fI'+r[1];
+  if((r=m.match(/^f(.+)$/))&&d['fI'+r[1]])return 'fI'+r[1];return null;}
+// vastleggen (elke spelminuut, vanuit recTick in 07h-replay.js)
+function trendTick(){const d=trendDefs();TREND.t.push(SIM.t);
+  for(const k in d){let v=null;try{v=d[k].get();}catch(e){}(TREND.s[k]??=[]).push(v==null||!isFinite(v)?null:+v);}
+  if(TREND.t.length>TREND_MAX){TREND.t.shift();for(const k in TREND.s)TREND.s[k].shift();}
+  if(!TREND.marked){TREND.marked=true;document.querySelectorAll('#sld [data-m]').forEach(el=>{if(trendKeyOf(el.dataset.m))el.classList.add('trk');});}
+  if(trendOpen())renderTrend();}
+// stijging over de laatste 15 minuten (kleinste kwadraten), per minuut
+function trendSlope(ts,vs){const P=[];for(let i=ts.length-1;i>=0&&ts[i]>=ts[ts.length-1]-15;i--)if(vs[i]!=null)P.push([ts[i],vs[i]]);if(P.length<5)return 0;
+  const n=P.length,mx=P.reduce((a,p)=>a+p[0],0)/n,my=P.reduce((a,p)=>a+p[1],0)/n;let sxy=0,sxx=0;P.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;});return sxx?sxy/sxx:0;}
+// wanneer wordt een grens bereikt bij deze stijging of daling?
+function trendEta(def,v,sl){if(v==null||Math.abs(sl)<1e-4)return null;let best=null;
+  for(const L of def.lim()){const up=L.v>v&&sl>0&&!L.lo,dn=L.v<v&&sl<0&&L.lo;if(!up&&!dn)continue;const m=(L.v-v)/sl;if(m>0&&m<=240&&(!best||m<best.m))best={m,L};}return best;}
+const trendFmt=(def,v)=>v==null?'—':v.toFixed(def.dec).replace('.',',');
+const trendOpen=()=>!$('#trendWin').classList.contains('hidden');
+function openTrend(k){if(!trendDefs()[k])return;TREND.key=k;TREND.hover=null;$('#trendWin').classList.remove('hidden');renderTrend();}
+function closeTrend(){$('#trendWin').classList.add('hidden');TREND.key=null;}
+// ---- grafiek: één lijn, grenslijnen (waarschuwing oranje, grens rood) met label, kruisdraad en tooltip
+function renderTrend(){const el=$('#trendWin'),def=trendDefs()[TREND.key];if(!el||!def)return;
+  const now=SIM.t,t0=now-TREND.range*60,ts=[],vs=[];TREND.t.forEach((t,i)=>{if(t>=t0){ts.push(t);vs.push(TREND.s[TREND.key]?.[i]??null);}});
+  const cur=(()=>{try{return def.get();}catch(e){return null;}})(),lims=def.lim(),W=420,H=170,L=44,R=10,T=10,B=22,pw=W-L-R,ph=H-T-B;
+  const vals=vs.filter(v=>v!=null);let lo=Math.min(...vals,...lims.map(l=>l.v)),hi=Math.max(...vals,...lims.map(l=>l.v));if(!isFinite(lo)){lo=0;hi=1;}
+  if(hi-lo<1e-6){hi+=1;lo-=1;}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const x=t=>L+(t-t0)/(now-t0||1)*pw,y=v=>T+(1-(v-lo)/(hi-lo))*ph;
+  // assen: 4 waarden op de y-as, uren op de x-as
+  const step=(()=>{const raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;})(),yt=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)yt.push(v);
+  const hstep=TREND.range<=1?15:TREND.range<=4?60:TREND.range<=12?120:240,xt=[];for(let t=Math.ceil(t0/hstep)*hstep;t<=now;t+=hstep)xt.push(t);
+  const dec=step<0.1?2:step<1?1:0,o=[];
+  yt.forEach(v=>o.push(`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="tg-grid"/><text x="${L-5}" y="${(y(v)+3).toFixed(1)}" text-anchor="end" class="tg-ax">${v.toFixed(dec).replace('.',',')}</text>`));
+  xt.forEach(t=>o.push(`<text x="${x(t).toFixed(1)}" y="${H-6}" text-anchor="middle" class="tg-ax">${fmtClock(t)}</text>`));
+  // grenslijnen: labels die te dicht bij elkaar liggen afwisselend rechts en links
+  let prevY=-99,side=0;[...lims].sort((a,b)=>b.v-a.v).forEach(l=>{const yy=y(l.v);side=Math.abs(yy-prevY)<12?1-side:0;prevY=yy;
+    o.push(`<line x1="${L}" x2="${W-R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" class="tg-lim ${l.lvl}"/><text x="${side?L+4:W-R-2}" y="${(yy-3).toFixed(1)}" text-anchor="${side?'start':'end'}" class="tg-ax">${l.t} · ${trendFmt(def,l.v)}</text>`);});
+  // lijn met onderbrekingen waar geen meting was
+  let d='',pen=false;ts.forEach((t,i)=>{const v=vs[i];if(v==null){pen=false;return;}d+=`${pen?'L':'M'}${x(t).toFixed(1)},${y(v).toFixed(1)}`;pen=true;});
+  o.push(`<path d="${d}" class="tg-line"/>`);
+  const li=vs.length-1;if(li>=0&&vs[li]!=null)o.push(`<circle cx="${x(ts[li]).toFixed(1)}" cy="${y(vs[li]).toFixed(1)}" r="4" class="tg-dot"/>`);
+  const hv=TREND.hover;if(hv!=null&&ts.length){let bi=0;ts.forEach((t,i)=>{if(Math.abs(t-hv)<Math.abs(ts[bi]-hv))bi=i;});const hx=x(ts[bi]).toFixed(1),v=vs[bi];
+    o.push(`<line x1="${hx}" x2="${hx}" y1="${T}" y2="${T+ph}" class="tg-cross"/>`);if(v!=null)o.push(`<circle cx="${hx}" cy="${y(v).toFixed(1)}" r="4" class="tg-dot"/>`);
+    const tx=Math.min(+hx+8,W-R-96),ty=v==null?T+2:Math.max(T+16,Math.min(T+ph-32,y(v)-40));o.push(`<rect x="${tx}" y="${ty}" width="94" height="30" rx="5" class="tg-tip"/><text x="${tx+6}" y="${ty+12}" class="tg-ax">${fmtClock(ts[bi])}</text><text x="${tx+6}" y="${ty+25}" class="tg-tv">${trendFmt(def,v)} ${def.unit}</text>`);}
+  o.push(`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" class="tg-hit"/>`);
+  // kop: huidige waarde, status en verwachting
+  const over=cur!=null&&lims.find(l=>l.lvl==='crit'&&(l.lo?cur<l.v:cur>l.v)),warn=!over&&cur!=null&&lims.find(l=>l.lvl==='warn'&&(l.lo?cur<l.v:cur>l.v));
+  const sl=trendSlope(TREND.t,TREND.s[TREND.key]||[]),eta=over?null:trendEta(def,cur,sl);
+  const st=over?`<span class="tg-st crit">⛔ ${over.lo?'onder':'boven'} de grens: ${over.t}</span>`:warn?`<span class="tg-st warn">⚠ ${warn.t}</span>`:cur==null?'<span class="tg-st dl">geen meting (spanningsloos)</span>':'<span class="tg-st ok">✓ binnen de grenzen</span>';
+  const trendTxt=Math.abs(sl)<1e-4?'stabiel':`${sl>0?'↗ stijgt':'↘ daalt'} ${Math.abs(sl*60).toFixed(def.dec?def.dec:1).replace('.',',')} ${def.unit} per uur`;
+  const etaTxt=eta?`<div class="tg-eta">⏱ Bij deze ${sl>0?'stijging':'daling'} is de grens <b>${eta.L.t}</b> (${trendFmt(def,eta.L.v)} ${def.unit}) bereikt rond <b>${fmtClock(now+eta.m)}</b>, over ±${Math.round(eta.m)} min.</div>`:'';
+  const rel=def.g?`<div class="tg-rel">${def.g.map(k=>`<button class="mini ${k===TREND.key?'on':''}" data-tgk="${k}">${trendDefs()[k].short}</button>`).join('')}</div>`:'';
+  el.innerHTML=`<div class="tg-h" data-tgdrag><b>📈 ${def.name}</b><button class="mini" data-tgx title="Sluiten (Esc)">✕</button></div>
+    <div class="tg-now"><span class="tg-v">${trendFmt(def,cur)}<small> ${def.unit}</small></span>${st}<span class="tg-tr">${trendTxt}</span></div>${etaTxt}
+    ${ts.length<2?'<div class="tg-empty">Nog te weinig gegevens: de trend vult zich elke spelminuut vanaf het begin van de dienst.</div>':`<svg viewBox="0 0 ${W} ${H}" class="tg-svg">${o.join('')}</svg>`}
+    <div class="tg-foot">${rel}<div class="tg-rng">${[1,4,12,24].map(h=>`<button class="mini ${TREND.range===h?'on':''}" data-tgr="${h}">${h} u</button>`).join('')}</div></div>`;}
+// ---- bediening: klik op een meetwaarde, knoppen, slepen en hover
+document.addEventListener('click',e=>{const t=e.target.closest('[data-trend]')||e.target.closest('#sld [data-m]');if(!t)return;
+  const k=t.dataset.trend||trendKeyOf(t.dataset.m);if(!k||!trendDefs()[k])return;e.stopPropagation();e.preventDefault();openTrend(k);},true);
+$('#trendWin').addEventListener('click',e=>{if(e.target.closest('[data-tgx]'))return closeTrend();const r=e.target.closest('[data-tgr]');if(r){TREND.range=+r.dataset.tgr;return renderTrend();}
+  const k=e.target.closest('[data-tgk]');if(k){TREND.key=k.dataset.tgk;renderTrend();}});
+$('#trendWin').addEventListener('pointermove',e=>{const sv=e.target.closest('.tg-svg');if(!sv){if(TREND.hover!=null){TREND.hover=null;renderTrend();}return;}
+  const b=sv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*420;if(px<44||px>410){if(TREND.hover!=null){TREND.hover=null;renderTrend();}return;}
+  TREND.hover=SIM.t-TREND.range*60+(px-44)/366*TREND.range*60;renderTrend();});
+$('#trendWin').addEventListener('pointerleave',()=>{TREND.hover=null;if(trendOpen())renderTrend();});
+(()=>{let dr=null;const w=$('#trendWin');w.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-tgdrag]')||e.target.closest('button'))return;const r=w.getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};w.setPointerCapture(e.pointerId);});
+  w.addEventListener('pointermove',e=>{if(!dr)return;w.style.left=Math.max(0,Math.min(innerWidth-120,e.clientX-dr.dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dr.dy))+'px';w.style.right='auto';w.style.bottom='auto';});
+  w.addEventListener('pointerup',()=>{dr=null;});})();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&trendOpen()&&!document.querySelector('#explWin:not(.hidden)')){e.stopImmediatePropagation();closeTrend();}});
+
+
+// ============================================================ markeringen in SCADA en onbetrouwbare standen (roadmap F9)
+// Markeringen: een veld (bay) markeren als 'in werkzaamheden', 'geaard' of 'niet schakelen'. Een gemarkeerd veld is niet via SCADA te bedienen,
+// alleen ter plaatse. De markering staat als badge in het schema en in het veldpaneel. Bewaard in GAME.marks (bay → soort).
+// Onbetrouwbare standen: valt de verbinding met de RTU van een MS-station weg, dan toont SCADA de laatst bekende standen met een vraagteken,
+// zijn de meetwaarden onbekend en kan er op afstand niet geschakeld worden. Wat er intussen echt gebeurt, zie je pas als de verbinding terug is.
+var SCADA_MARKS={werk:{icon:'🔧',name:'In werkzaamheden',tip:'Er wordt aan dit veld gewerkt'},aarde:{icon:'⏚',name:'Geaard',tip:'Werkplek geaard – niet inschakelen'},nietsch:{icon:'⛔',name:'Niet schakelen',tip:'Niet schakelen zonder overleg'}};
+var SW_TYPES=['cb','ds','es','lbs','lvs'];   // var: SCADA kan getekend worden voordat dit bestand geladen is
+function markOf(id){const b=D[id]?.bay;return b?GAME.marks?.[b]||null:null;}
+function setMark(id,kind){const d=D[id];if(!d?.bay)return;GAME.marks??={};const b=d.bay,old=GAME.marks[b];if(old===(kind||undefined))return;
+  if(kind)GAME.marks[b]=kind;else delete GAME.marks[b];
+  pushAlarm(kind?`Markering ${SCADA_MARKS[kind].icon} ${SCADA_MARKS[kind].name} op veld ${b} – bedienen via SCADA geblokkeerd`:`Markering op veld ${b} verwijderd`,'op');
+  renderDevPanel();updateSLD();}
+// ---- RTU-verbinding van een MS-station
+function rtuDown(s){return !!s&&(s.rtuUntil||0)>SIM.t;}
+function rtuStationOf(id){const b=D[id]?.bay;return b?RING.stations.find(s=>s.id===b):null;}
+function rtuFail(stId,min){const c=RING.stations.filter(s=>!rtuDown(s)&&!s.damaged&&(!stId||s.id===stId));if(!c.length)return null;const s=pick(c);
+  s.rtuUntil=SIM.t+(min??rnd(30,60));s.rtuSnap={};Object.values(D).forEach(d=>{if(d.bay===s.id&&SW_TYPES.includes(d.type))s.rtuSnap[d.id]=d.state;});
+  SLD.rtuNodes=null;SLD.rtuAny=true;GAME.stats.rtu=(GAME.stats.rtu||0)+1;
+  pushAlarm(`RTU ${s.id} ${s.name}: geen verbinding (glasvezel en LTE weg) – standen en meetwaarden van ${s.id} zijn onbetrouwbaar (?) en schakelen op afstand kan niet. Monteur onderweg, verwacht hersteld rond ${fmtClock(s.rtuUntil)}`,'warn');
+  updateSLD();return s;}
+// nodes van stations zonder verbinding (voor nodeClass: grijs gestippeld)
+function rtuNodes(){if(SLD.rtuNodes)return SLD.rtuNodes;const n=new Set();RING.stations.forEach(s=>{if(!rtuDown(s))return;[s.node,s.node+'t',s.node+'v',...s.groups.map(g=>g.node)].forEach(x=>n.add(x));});return SLD.rtuNodes=n;}
+// stand zoals SCADA hem toont (laatst bekend bij een RTU-storing)
+function shownState(id){const s=rtuStationOf(id);return rtuDown(s)&&s.rtuSnap&&id in s.rtuSnap?s.rtuSnap[id]:D[id].state;}
+// blokkade voor bedienen via SCADA (aangeroepen vanuit operate)
+function markBlock(id,loc){if(loc||SIM.localTest)return null;const s=rtuStationOf(id);
+  if(rtuDown(s))return `Geen verbinding met de RTU van ${s.id} – de standen in SCADA zijn onbetrouwbaar en schakelen op afstand kan niet. Loop erheen (V) en bedien ter plaatse`;
+  const m=markOf(id);if(m)return `Veld ${D[id].bay} is gemarkeerd als ${SCADA_MARKS[m].icon} ${SCADA_MARKS[m].name} – bedienen via SCADA is geblokkeerd. Haal eerst de markering weg (veldpaneel)`;return null;}
+// verbinding terug: vergelijken met wat SCADA liet zien
+function markTick(){SLD.rtuAny=RING.stations.some(rtuDown);RING.stations.forEach(s=>{if(!s.rtuUntil||rtuDown(s))return;const snap=s.rtuSnap||{};s.rtuUntil=0;s.rtuSnap=null;SLD.rtuNodes=null;
+  const diff=Object.keys(snap).filter(id=>D[id].state!==snap[id]);
+  readyNotice(`RTU ${s.id}: verbinding hersteld – SCADA is weer actueel${diff.length?`. Let op: ${diff.map(id=>`${id} is nu ${D[id].state?'dicht/in':'open/uit'}`).join(', ')}`:''}`,null);updateSLD();});}
+// ---- tekenen: badges bij gemarkeerde velden, vraagtekens en onbekende meetwaarden bij een RTU-storing
+function markRender(){const svg=$('#sld');if(!svg||!SW_TYPES||!D)return;
+  for(const [id,els] of Object.entries(SLD.devs)){const d=D[id];if(!SW_TYPES.includes(d.type))continue;const m=markOf(id),unk=rtuDown(rtuStationOf(id)),key=(m||'')+(unk?'?':'');
+    els.forEach(el=>{el.classList.toggle('unk',unk);el.classList.toggle('marked',!!m);if(el.dataset.mk===key)return;el.dataset.mk=key;el.querySelector(':scope>.mkb')?.remove();if(!key)return;
+      let bb;try{bb=el.getBBox();}catch(e){return;}const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','mkb'+(m?' '+m:'')+(unk?' unkb':''));
+      t.setAttribute('x',(bb.x+bb.width+1).toFixed(1));t.setAttribute('y',(bb.y+8).toFixed(1));t.textContent=(m?SCADA_MARKS[m].icon:'')+(unk?'?':'');el.appendChild(t);});}
+  RING.stations.forEach(s=>{if(!rtuDown(s))return;setM('stp'+s.id,'? MW','unkm');setM('stu'+s.id,'? kV','unkm');setM('fi'+s.id,'');});}
+// ---- veldpaneel: markeerknoppen
+function markButtons(d){if(!d?.bay||!SW_TYPES.includes(d.type))return '';const m=markOf(d.id),s=rtuStationOf(d.id);
+  return `<div class="dp-mark"><span>Markering veld ${d.bay}</span>${Object.entries(SCADA_MARKS).map(([k,v])=>`<button class="mini ${m===k?'on':''}" data-mark="${k}" title="${v.tip}">${v.icon} ${v.name}</button>`).join('')}${m?'<button class="mini" data-mark="" title="Markering weghalen">✕</button>':''}</div>
+    ${rtuDown(s)?`<div class="dp-unk">? Geen verbinding met de RTU van ${s.id}: de stand hierboven is de laatst bekende, niet per se de echte.</div>`:''}`;}
+document.addEventListener('click',e=>{const b=e.target.closest('#devpanel [data-mark]');if(!b||!SEL)return;setMark(SEL,b.dataset.mark||null);});
+// ---- Lopende storingen
+function markFaults(add){RING.stations.forEach(s=>{if(rtuDown(s))add('rtu'+s.id,'warn',`RTU ${s.id}: geen verbinding`,`standen en metingen onbetrouwbaar (?) – schakelen alleen ter plaatse · hersteld rond ${fmtClock(s.rtuUntil)}`,{tab:'R',dev:s.id+'-R'});});}
+
+
 // ============================================================ HUD + bediening
 function updateHUD(){
   $('#clock').textContent=fmtClock(SIM.t);
@@ -7817,7 +7979,7 @@ else{renderMenu();$('#intro').classList.remove('hidden');controls.autoRotate=tru
 if(params.has('night'))updateSky(22);
 if(params.has('view')){const v=VIEWPOS[+params.get('view')];camera.position.copy(v[0]);controls.target.copy(v[1]);controls.autoRotate=false;controls.update();}
 
-window.OS={backupData,backupSummary,exportBackup,importBackupText,renderMenu,topoCompute,setTopo,TOPO_SRC,nulFault,nulDispatch,nulFactor,nulLive,meters,meterU,meterRead,meterFaults,meterRange,meterDispatch,lvBusU,EXPL,EXPL_ORDER,openExpl,closeExpl,explOpen,ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
+window.OS={setMark,markOf,rtuFail,rtuDown,shownState,markBlock,markTick,TREND,trendDefs,trendKeyOf,trendTick,openTrend,closeTrend,trendOpen,trendSlope,trendEta,backupData,backupSummary,exportBackup,importBackupText,renderMenu,topoCompute,setTopo,TOPO_SRC,nulFault,nulDispatch,nulFactor,nulLive,meters,meterU,meterRead,meterFaults,meterRange,meterDispatch,lvBusU,EXPL,EXPL_ORDER,openExpl,closeExpl,explOpen,ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
 const clock=new THREE.Clock();let hudT=0,skyT=0,progT=0;
 let liteAcc=0,shadowT=0,hudStep=4;
 // dieptebuffer: in het overzicht schuift de near-plane mee met de kijkafstand, zodat gevels op afstand niet flikkeren

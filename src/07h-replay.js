@@ -5,7 +5,8 @@ const snapState=()=>({sw:REC.ids.map(id=>D[id].state).join(''),la:LINES.map(L=>S
   rf:RING.secs.map(s=>s.fault?1:0).join(''),tb:TR.map(T=>D[T].blocked?1:0).join(''),r:D.T3.ratio,dm:RING.stations.filter(s=>s.damaged).map(s=>s.id+'|'+s.damaged).join(',')});
 function recTick(){if(GAME.ended||!$('#intro').classList.contains('hidden')||RP.on)return;const m=Math.floor(SIM.t);if(m===REC.lastM)return;REC.lastM=m;
   REC.ids??=Object.values(D).filter(d=>['cb','ds','es','lbs','lvs'].includes(d.type)).map(d=>d.id);
-  REC.samples.push({t:SIM.t,off:SIM.off,cml:Math.round(SIM.cml),score:Math.round(GAME.score),l10:FLOW.load,l20:FLOW.load20,...snapState()});}
+  REC.samples.push({t:SIM.t,off:SIM.off,cml:Math.round(SIM.cml),score:Math.round(GAME.score),l10:FLOW.load,l20:FLOW.load20,...snapState()});
+  trendTick();}   // trendgrafieken (07zi-trend.js)
 function recEvent(t,level,text,pts){if(!REC||!RP||RP.on||!$('#intro').classList.contains('hidden'))return;REC.events.push({t,level,text,pts});if(REC.events.length>3000)REC.events.shift();}
 function applyState(s){[...s.sw].forEach((c,i)=>{D[REC.ids[i]].state=+c;});LINES.forEach((L,i)=>{SIM.lines[L].avail=s.la[i]==='1';});
   for(const k in BUSF)delete BUSF[k];s.bf.split(',').filter(Boolean).forEach(b=>BUSF[b]=true);

@@ -332,6 +332,47 @@ const TESTS = [
       assert(r.ok && r.gfx === '{"preset":"laag"}' && r.save === '{"v":2}' && r.best === '2000', `terugzetten klopt niet: ${JSON.stringify(r)}`);
       assert(r.fout && r.knop, `foute bestanden of menuknop: ${JSON.stringify(r)}`);
   } },
+  { name: 'trendgrafieken: elke minuut vastleggen, openen vanuit SCADA, grenzen en verwachting', query: '?autostart&t=17', async run(p) {
+      const r = await p.evaluate(() => { T.quiet(); const O = OS; T.step(60); const TR = O.TREND, n = TR.t.length, k = 'toT1', vs = TR.s[k];
+        const el = document.querySelector('#sld [data-m="toT1"]'); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); const open = O.trendOpen() && O.TREND.key === 'toT1';
+        const svg = !!document.querySelector('#trendWin .tg-svg path.tg-line'), lims = document.querySelectorAll('#trendWin .tg-lim').length;
+        document.querySelector('#trendWin [data-tgk="trT1"]').click(); const wissel = O.TREND.key === 'trT1';
+        document.querySelector('#trendWin [data-tgr="1"]').click(); const rng = O.TREND.range === 1;
+        const map = [O.trendKeyOf('stpMS1'), O.trendKeyOf('fF5'), O.trendKeyOf('faF3'), O.trendKeyOf('RA'), O.trendKeyOf('fcF5')];
+        const def = { lim: () => [{ v: 90, lvl: 'crit', t: 'max' }] }, eta = O.trendEta(def, 80, 0.5), geen = O.trendEta(def, 80, -0.5);
+        const sl = O.trendSlope([0, 1, 2, 3, 4, 5], [10, 12, 14, 16, 18, 20]);
+        O.closeTrend(); return { n, len: vs.length, num: vs.filter(v => typeof v === 'number').length, open, svg, lims, wissel, rng, map, eta: eta && Math.round(eta.m), geen, sl, dicht: !O.trendOpen() }; });
+      assert(r.n >= 55 && r.n <= 62 && r.len === r.n && r.num === r.n, `niet elke minuut vastgelegd: ${JSON.stringify(r)}`);
+      assert(r.open && r.svg && r.lims === 2 && r.wissel && r.rng && r.dicht, `trendvenster werkt niet: ${JSON.stringify(r)}`);
+      assert(JSON.stringify(r.map) === JSON.stringify(['slMS1', 'fIF5', 'fIF3', 'RA', null]), `koppeling meetwaarde → trend: ${JSON.stringify(r)}`);
+      assert(r.eta === 20 && r.geen === null && Math.abs(r.sl - 2) < 1e-9, `verwachting klopt niet: ${JSON.stringify(r)}`);
+  } },
+  { name: 'markeringen: gemarkeerd veld niet via SCADA, wel ter plaatse, badge in het schema', query: '?autostart&t=12', async run(p) {
+      const r = await p.evaluate(async () => { T.quiet(); const O = OS; T.step(0.3);
+        O.selectDevice('V-F6'); document.querySelector('#devpanel [data-mark="nietsch"]').click(); const mark = O.markOf('V-F6'), ds = O.markOf('V-F6-QA') ?? O.markOf('F6-Q8');
+        O.operate('V-F6', 0, { local: false }); T.step(0.2); const bleef = O.D['V-F6'].state === 1, msg = document.querySelector('#toast').textContent;
+        O.updateSLD(); const badge = !!document.querySelector('#sld .mkb.nietsch');
+        O.operate('V-F6', 0, { crew: true }); T.step(0.2); const lokaal = O.D['V-F6'].state === 0;
+        O.setMark('V-F6', null); O.updateSLD(); const weg = !O.markOf('V-F6') && !document.querySelector('#sld .mkb.nietsch');
+        await T.op('V-F6', 1); const weerIn = O.D['V-F6'].state === 1; O.selectDevice(null);
+        return { mark, ds, bleef, msg, badge, lokaal, weg, weerIn }; });
+      assert(r.mark === 'nietsch' && r.ds === 'nietsch', `markering niet op het hele veld: ${JSON.stringify(r)}`);
+      assert(r.bleef && /gemarkeerd/.test(r.msg) && r.badge, `SCADA-bediening niet geblokkeerd of geen badge: ${JSON.stringify(r)}`);
+      assert(r.lokaal && r.weg && r.weerIn, `ter plaatse of na weghalen klopt niet: ${JSON.stringify(r)}`);
+  } },
+  { name: 'onbetrouwbare standen: RTU weg, SCADA toont laatst bekende stand met ?, daarna weer actueel', query: '?autostart&t=12', async run(p) {
+      const r = await p.evaluate(() => { T.quiet(); const O = OS; T.step(0.3); O.setTab('R');
+        const s = O.rtuFail('MS4', 20); O.updateSLD(); const id = 'MS4-L', voor = O.D[id].state;
+        O.operate(id, voor ? 0 : 1, { local: false }); T.step(0.2); const geweigerd = O.D[id].state === voor, msg = document.querySelector('#toast').textContent;
+        O.D[id].state = voor ? 0 : 1; O.computeFlows(); O.updateSLD(); const toont = O.shownState(id) === voor, vraag = !!document.querySelector('#sld .mkb.unkb'), stp = document.querySelector('#sld [data-m="stpMS4"]').textContent;
+        const lijst = O.activeFaults().some(f => f.key === 'rtuMS4');
+        T.step(21); O.updateSLD(); const terug = !O.rtuDown(s) && O.shownState(id) === O.D[id].state && !document.querySelector('#sld .mkb.unkb');
+        O.D[id].state = voor; O.computeFlows();
+        return { geweigerd, msg, toont, vraag, stp, lijst, terug }; });
+      assert(r.geweigerd && /RTU/.test(r.msg), `schakelen op afstand niet geweigerd: ${JSON.stringify(r)}`);
+      assert(r.toont && r.vraag && r.stp.includes("?") && r.lijst, `SCADA toont niet de laatst bekende stand met ?: ${JSON.stringify(r)}`);
+      assert(r.terug, `na herstel niet actueel: ${JSON.stringify(r)}`);
+  } },
   { name: 'uitlegkaarten: alle kaarten openen, knop en toets J', query: '?autostart&t=11', async run(p) {
       const r = await p.evaluate(async () => { const O = OS, ok = [];
         for (const k of O.EXPL_ORDER) { O.openExpl(k); ok.push(document.querySelector('#explWin h2').textContent.includes(O.EXPL[k].t) && document.querySelector('#explWin .ex-sim') != null); }
