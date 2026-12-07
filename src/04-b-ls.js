@@ -122,7 +122,7 @@ function lsTick(dm){if(!dm)return;
       if(!g.ovWarn||SIM.t-g.ovWarn>60){g.ovWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: ${Math.round(U)} V (max. 253 V) – omvormers van zonnepanelen schakelen af. Verlaag de vaste trap van de distributietrafo (LS-venster, N)`,'warn');}
       if(!g.pvCall||SIM.t-g.pvCall>60){g.pvCall=SIM.t;callFrom(g,'pv');}}}else if(U<=U_MAX)g.ovT=0;
     if(U>0&&U<U_MIN){GAME.score-=dm*0.4;g.uvT=(g.uvT||0)+dm;if(g.uvT>2&&(!g.uvWarn||SIM.t-g.uvWarn>60)){g.uvWarn=SIM.t;pushAlarm(`${g.st.id} ${g.name}: onderspanning ${Math.round(U)} V (min. 207 V) – verhoog de vaste trap of verlaag de belasting`,'warn');}}else g.uvT=0;});
-  meterTick();   // slimme meters: last gasp (07zd-meters.js)
+  meterTick(dm);   // slimme meters: last gasp (07zd-meters.js)
   // herstelbonus, rotatie en hersteltijden
   let bonus=0,rot=0;const lang=[];
   CONS.forEach(c=>{if(c.gen||!c.cust)return;const off=!c.backfed&&!EN.has(c.node);

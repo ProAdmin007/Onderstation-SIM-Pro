@@ -93,6 +93,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .zoom{display:flex;align-items:center;gap:3px;margin-left:auto}
 .zoom span{font-family:var(--mono);font-size:10.5px;color:var(--text);min-width:38px;text-align:center}
 #scada .tabs{margin-left:6px}#scada .ph{padding:8px 8px;letter-spacing:.4px}#scada .zoom span{display:none}#scada .zoom{gap:2px}
+.bk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.bk-msg{font-size:12.5px;color:var(--muted);flex:1 1 260px}
 .legend{display:flex;flex-wrap:wrap;gap:3px 8px;padding:8px 10px 10px;font-size:10px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
@@ -108,6 +109,9 @@ body.lite #labels,body.lite #tooltip{display:none}body.lite *{animation:none!imp
 #sld .lv{stroke:#9be15d} #sld .arrow.lv{fill:#9be15d} #sld .bus2{stroke-width:4} #sld text.flag{fill:#ff9d2e;font-size:13px}
 #sld .w.ovl{stroke:#f0a43a} #sld .w.ovl2{stroke:#ff4d4f;animation:ovlb .8s infinite} @keyframes ovlb{50%{stroke-opacity:.35}}
 #sld .hv{stroke:var(--hv)} #sld .mv{stroke:var(--mv)} #sld .mv20{stroke:var(--mv20)} #sld .arrow.mv20{fill:var(--mv20)} #sld .dead{stroke:var(--dead)} #sld .earth{stroke:var(--earth);stroke-dasharray:5 3}
+#sld .tpT1{stroke:#22d3c5} #sld .tpT2{stroke:#ffb020} #sld .tpT3{stroke:#ff6bd6} #sld .tpMP{stroke:#9be15d} #sld .tpX{stroke:#ff4d4d;stroke-dasharray:5 3}
+#sld .arrow.tpT1{fill:#22d3c5} #sld .arrow.tpT2{fill:#ffb020} #sld .arrow.tpT3{fill:#ff6bd6} #sld .arrow.tpMP{fill:#9be15d} #sld .arrow.tpX{fill:#ff4d4d}
+.legend i.tpT1{background:#22d3c5}.legend i.tpT2{background:#ffb020}.legend i.tpT3{background:#ff6bd6}.legend i.tpMP{background:#9be15d}.legend i.tpX{background:repeating-linear-gradient(90deg,#ff4d4d 0 5px,transparent 5px 8px)}.legend .dl{opacity:.6}.legend .tp-btn{padding:1px 7px;font-size:10.5px;margin-right:4px}.legend .tp-btn.on{background:var(--accent);color:#111}
 #sld .arrow{stroke:none} #sld .arrow.hv{fill:var(--hv)} #sld .arrow.mv{fill:var(--mv)} #sld .arrow.dead{fill:var(--dead)}
 #sld .dev{cursor:pointer}
 #sld .dev .hit{fill:transparent}
@@ -417,7 +421,9 @@ body.previewing #tasks,body.previewing #alarms,body.previewing #faults{opacity:.
 <aside id="scada" class="panel">
   <div class="ph"><span>SCADA</span><div class="zoom" title="Zoomen: Ctrl + scrollwiel of + / −"><button id="zOut" class="mini">−</button><span id="zVal">100%</span><button id="zIn" class="mini">+</button></div><div class="tabs" id="sldTabs"><button data-t="10" class="on">10 kV</button><button data-t="20">20 kV</button><button data-t="R">Ring</button><button data-t="M" title="OS Meppel: onze uitgaande velden en de koppelkabel naar MS5">Meppel</button><button data-t="K" title="Belasting per kabel en per distributietrafo">Kabels</button><button data-t="L" title="Laagspanning: LS-velden, spanning per straat, kabelkasten en aggregaten">LS</button><button data-t="P" title="Belastingprognose komende 8 uur">Prognose</button></div><button id="scadaToggle" class="mini" title="In-/uitklappen">–</button></div>
   <svg id="sld" viewBox="0 0 470 575"></svg>
-  <div class="legend">
+  <div class="legend hidden" id="topoLegend"></div>
+  <div class="legend" id="sldLegend">
+    <button class="mini tp-btn" data-topo title="Topologiekleuring: welke transformator voedt welk netdeel (toets Y)">◐ Voeding</button>
     <span><i style="background:var(--hv)"></i>110 kV</span><span><i style="background:var(--mv)"></i>10 kV</span><span><i style="background:var(--mv20)"></i>20 kV</span><span><i style="background:var(--dead)"></i>spanningsloos</span><span><i style="background:var(--earth)"></i>geaard</span>
     <span><i class="sq" style="background:var(--red)"></i>gesloten</span><span><i class="sq" style="border:2px solid var(--green)"></i>open</span>
   </div>

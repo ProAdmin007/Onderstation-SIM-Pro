@@ -22,7 +22,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 |---|---|---|---|---|
 | A1 | Slimme meters: storingen en spanning per adres | OSE | klein | ✅ klaar |
 | A2 | Distributieautomatisering (FLISR) | OSE | middel | ⏳ gepland |
-| A3 | Nieuwe storingen: nulbreuk, koperdiefstal, brandende trafo | OSE | klein | 🔄 deels klaar: koperdiefstal en trafobrand ✅, nulbreuk gepland |
+| A3 | Nieuwe storingen: nulbreuk, koperdiefstal, brandende trafo | OSE | klein | ✅ klaar |
 | A4 | Werkvergunningen en rollen (BEI BHS en BEI LS) | OSE | middel | ⏳ gepland |
 | A5 | Storingskaart en communicatie | OSE | klein | ⏳ gepland |
 | B1 | Aansluitaanvragen en netuitbreiding | AM | groot | ⏳ gepland |
@@ -36,7 +36,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 | D2 | Inschrijven op de lussen | techniek | klein | ⏳ gepland |
 | D3 | Leesbare code | techniek | doorlopend | 🔄 doorlopend |
 | D4 | Exportlijst automatiseren | techniek | klein | ⏳ gepland |
-| E1 | Opgeslagen spellen exporteren en importeren | opleiding | klein | ⏳ gepland |
+| E1 | Opgeslagen spellen exporteren en importeren | opleiding | klein | ✅ klaar |
 | E2 | Instructeursmodus | opleiding | middel | ⏳ gepland |
 | E3 | Scenario-editor | opleiding | middel | ⏳ gepland |
 | E4 | Beoordeling met de begeleiding | opleiding | klein | ⏳ gepland |
@@ -60,7 +60,7 @@ Spoor C bouwt op A en B; spoor F verdiept A; spoor G zet A en B in het grotere e
 | F15 | Kortsluitmelders in de MS-stations | operator | middel | ⏳ gepland |
 | F16 | Verzoeken van TenneT: afschakelen en blindvermogen | operator | middel | ⏳ gepland |
 | F17 | Dienstplanning: gepland werk, onderhoud en weerswaarschuwingen | operator | middel | ⏳ gepland |
-| F18 | Topologiekleuring in SCADA | operator | klein | ⏳ gepland |
+| F18 | Topologiekleuring in SCADA | operator | klein | ✅ klaar |
 | G1 | Balans en programmaverantwoordelijkheid | systeem | middel | ⏳ gepland |
 | G2 | De andere spelers: leverancier, BRP, aggregator, CSP, meetbedrijf | systeem | middel | ⏳ gepland |
 | G3 | Energiegemeenschap en buurtbatterij | systeem | middel | ⏳ gepland |
@@ -87,7 +87,7 @@ Een deel van de MS-stations krijgt op afstand bedienbare schakelaars en kortslui
 
 ### A3. Nieuwe storingen
 
-*Koperdiefstal en de brandende distributietrafo zijn klaar (zie de README); de nulbreuk volgt nog.*
+> ✅ **Klaar:** koperdiefstal, de brandende distributietrafo en de nulbreuk (07zh-nulbreuk.js: afwijkende spanningen per adres via de slimme meters, klachten over kapotte apparaten, spoedmonteur).
 
 - **Nulbreuk** in een LS-kabel: gevaarlijke over- en onderspanning bij klanten, kapotte apparaten en een melding met spoed. Snel afschakelen en de kabel repareren.
 - **Koperdiefstal of vandalisme** in een MS-station: aarding weg, het station niet veilig te betreden tot de monteur het heeft hersteld.
@@ -287,6 +287,8 @@ De lussen roepen alles aan wat zich heeft ingeschreven, in een vaste en zichtbar
 
 ### E1. Opgeslagen spellen exporteren en importeren
 
+> ✅ **Klaar:** knoppen onderaan het hoofdmenu (07zg-backup.js).
+
 Opgeslagen spellen, highscores en instellingen staan nu alleen in de browser (localStorage). *Browsergegevens wissen* maakt alles weg, en een andere browser of computer ziet ze niet. Met **exporteren** sla je alles op als één bestand; met **importeren** zet je het terug, ook op een andere computer. Handig als back-up en om een spel aan een instructeur te geven.
 
 ### E2. Instructeursmodus
@@ -418,6 +420,8 @@ Na een kabelfout in een ring lichten de kortsluitmelders op tot aan de fout. In 
 Bij de start van een dienst een overzicht met het geplande werk (vrijgaven, onderhoud), verwachte pieken en weerswaarschuwingen (bijvoorbeeld KNMI code oranje voor storm of onweer). Daarin zitten conflicten die je moet oplossen, zoals werk aan een ring precies tijdens de avondpiek, of twee vrijgaven die samen het net niet meer N-1-veilig laten.
 
 #### F18. Topologiekleuring in SCADA
+
+> ✅ **Klaar:** knop ◐ Voeding in de SCADA-legenda en toets Y (07zf-topo.js).
 
 Een knop in SCADA die per netdeel laat zien welke transformator het voedt (T1, T2 of T3, of OS Meppel via de koppelkabel). Na een paar omschakelingen zie je zo direct waar de normaal-open punten staan, welke delen nog maar van één kant gevoed worden en waar parallel geschakeld is.
 

@@ -98,6 +98,11 @@ function coachCards(){const C=[],add=c=>C.push(c);
   LVG.forEach(g=>{if(!g.lvf||g.lvf.theft||SIM.t-g.lvf.at<2)return;add({key:'lv'+g.id,sev:'warn',title:`Klachten over stroomuitval: ${g.name}`,go:{tab:'L'},
     what:'Klanten bellen dat ze geen stroom hebben, terwijl SCADA alles normaal toont.',why:'Een doorgebrande zekering in een laagspanningsveld zie je niet in SCADA: alleen klantmeldingen verraden hem. Het MS-station zelf heeft gewoon spanning.',
     steps:[{t:`Zoek op aan welk station deze straat hangt (hier: ${g.st.id}) en stuur een monteur (telefoon of LS-venster)`,done:()=>!g.lvf}]});});
+  // ---- nulbreuk (07zh-nulbreuk.js)
+  LVG.forEach(g=>{const N=g.nul;if(!N||(!N.gasp&&!N.disp))return;add({key:'nb'+g.id,sev:'crit',title:`Nulbreuk: ${g.name} (${g.st.id})`,go:{tab:'L'},
+    what:'De slimme meters in deze straat melden te hoge én te lage spanningen door elkaar, en klanten bellen over kapotte apparaten.',why:'De nul van de LS-kabel is gebroken. Achter de breuk zweeft het sterpunt: op de ene fase stijgt de spanning tot ±300 V, op de andere zakt hij. Zolang het LS-veld aan staat, raken apparaten beschadigd.',
+    steps:[{t:`Laat LS-veld ${g.id} afschakelen of stuur direct een spoedmonteur (LS-venster, N)`,done:()=>!g.nul||D[g.id].state===0||!!g.nul.disp},
+      {t:'Wacht tot de monteur de nul heeft gerepareerd en schakel daarna het LS-veld weer in',done:()=>!g.nul&&D[g.id].state===1}]});});
   // ---- kabels te warm
   FEEDERS.forEach(f=>{if((f.temp||0)>CABLE.max)add({key:'ft'+f.id,sev:'warn',title:`Kabel ${f.cb} te warm (${Math.round(f.temp)} °C)`,go:{tab:'K'},what:'De kabel is langere tijd overbelast.',why:'Boven 90 °C veroudert de isolatie snel; vanaf 105 °C brandt de kabel door.',steps:[{t:'Verlaag de belasting met flexibel vermogen (C) of schakel een deel om',done:()=>(f.temp||0)<CABLE.warn}]});});
   RING.secs.forEach(s=>{if((s.temp||0)>CABLE.max)add({key:'rt'+s.id,sev:'warn',title:`Ringkabel ${secName(s)} te warm`,go:{tab:'K'},what:`${Math.round(s.temp)} °C: de kabel is te lang overbelast.`,why:'Meestal staat het normaal-open punt verkeerd na een storing, waardoor één kant van de ring alles draagt.',steps:[{t:'Verleg het normaal-open punt of zet flex in (C)',done:()=>(s.temp||0)<CABLE.warn}]});});

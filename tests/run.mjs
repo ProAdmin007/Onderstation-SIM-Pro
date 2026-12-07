@@ -291,6 +291,47 @@ const TESTS = [
       assert(/0 V/.test(r.leesLv) && /gewoon spanning/.test(r.leesHuis), `meter uitlezen klopt niet: ${JSON.stringify(r)}`);
       assert(r.knop && r.onderweg && r.opgelost && r.weg, `monteur via het LS-venster werkt niet: ${JSON.stringify(r)}`);
   } },
+  { name: 'nulbreuk: afwijkende spanningen, meldingen, spoedmonteur en herstel', query: '?autostart&t=19', async run(p) {
+      const r = await p.evaluate(async () => { T.quiet(); const O = OS; O.SIM.paused = false; T.step(0.3);
+        const g = O.nulFault('MS1-G1'); T.step(0.2); const rg = O.meterRange(g), s0 = O.GAME.score, tevroeg = !g.nul.gasp;
+        T.step(1.5); const gasp = !!g.nul.gasp, crit = O.activeFaults().some(f => f.key === 'nbMS1-G1' && f.sev === 'crit'), schade = O.GAME.score < s0;
+        const lees = O.meterRead({ g, kind: 'nul' }), coach = O.coachCards?.().some?.(c => c.key === 'nbMS1-G1');
+        O.openLS('MS1'); const knop = document.querySelector('#lsWin [data-lsf="MS1"]'); knop?.click(); const onderweg = !!g.nul?.disp; O.closeLS();
+        T.step(16); const veilig = O.D['MS1-G1'].state === 0, rep = !!g.nul?.rep;
+        T.step(50); const hersteld = !g.nul, nogUit = O.D['MS1-G1'].state === 0;
+        O.lsSwitchOrder('MS1-G1', 1); T.step(20); const rg2 = O.meterRange(g);
+        return { rg, tevroeg, gasp, crit, schade, lees, coach, knop: !!knop, onderweg, veilig, rep, hersteld, nogUit, aan: O.D['MS1-G1'].state, rg2 }; });
+      assert(r.rg && r.rg[1] > 253 && r.rg[0] < 207, `geen over- en onderspanning bij een nulbreuk: ${JSON.stringify(r)}`);
+      assert(r.tevroeg && r.gasp && r.crit && r.schade, `melding of schade klopt niet: ${JSON.stringify(r)}`);
+      assert(/boven|onder/.test(r.lees), `meter van de beller toont geen afwijking: ${JSON.stringify(r)}`);
+      assert(r.knop && r.onderweg && r.veilig && r.rep && r.hersteld && r.nogUit, `spoedmonteur werkt niet: ${JSON.stringify(r)}`);
+      assert(r.aan === 1 && r.rg2 && r.rg2[1] <= 253 && r.rg2[0] >= 207, `na herstel niet normaal: ${JSON.stringify(r)}`);
+  } },
+  { name: 'topologiekleuring: netdelen in de kleur van hun trafo, ook na omschakelen', query: '?autostart&t=12', async run(p) {
+      const r = await p.evaluate(() => { T.quiet(); const O = OS; T.step(0.3); O.setTopo(true); const S = O.SLD.topoSrc, ms = O.RING.stations[0].node;
+        const a = { RA: S.RA, RC: S.RC, MP: S.MP, ms: S[ms], ls: S[ms + 'v'], t1: document.querySelectorAll('#sld .tpT1').length, leg: !document.querySelector('#topoLegend').classList.contains('hidden') };
+        O.trafoFault('T1'); T.step(0.3); O.operate('V-T3', 1); T.step(0.5); O.updateSLD(); const S2 = O.SLD.topoSrc;
+        const b = { RA: S2.RA, ms: S2[ms], t3: document.querySelectorAll('#sld .tpT3').length };
+        O.setTopo(false); const uit = document.querySelectorAll('#sld .tp').length;
+        return { a, b, uit }; });
+      assert(r.a.RA === 'T1' && r.a.RC === 'T2' && r.a.MP === 'MP' && r.a.ms === 'T1' && r.a.ls === 'T1' && r.a.t1 > 10 && r.a.leg, `kleuring klopt niet: ${JSON.stringify(r)}`);
+      assert(r.b.RA === 'T3' && r.b.ms === 'T3' && r.b.t3 > 10, `na omschakelen naar T3 niet bijgewerkt: ${JSON.stringify(r)}`);
+      assert(r.uit === 0, `kleuring blijft staan na uitzetten: ${JSON.stringify(r)}`);
+  } },
+  { name: 'back-up: exporteren, terugzetten, records behouden en foute bestanden weigeren', query: '?autostart', async run(p) {
+      const r = await p.evaluate(() => { const O = OS, L = localStorage;
+        L.setItem('osz-best-free-normaal', '1234'); L.setItem('osz-gfx', '{"preset":"laag"}'); L.setItem('osz-save-2', '{"v":2}'); L.setItem('osz-upd-from', 'x');
+        const b = O.backupData(), keys = Object.keys(b.data), samen = O.backupSummary(b.data);
+        L.removeItem('osz-gfx'); L.removeItem('osz-save-2'); L.setItem('osz-best-free-normaal', '2000');
+        const res = O.importBackupText(JSON.stringify(b));
+        const fout1 = O.importBackupText('geen json'), fout2 = O.importBackupText('{"app":"iets anders","data":{}}');
+        O.renderMenu(); const knop = !!document.querySelector('#bkWrap [data-bk="export"]');
+        return { keys, samen, ok: res.ok, gfx: L.getItem('osz-gfx'), save: L.getItem('osz-save-2'), best: L.getItem('osz-best-free-normaal'), fout: !fout1.ok && !fout2.ok, knop }; });
+      assert(r.keys.includes('osz-gfx') && r.keys.includes('osz-save-2') && !r.keys.includes('osz-upd-from'), `verkeerde sleutels in de back-up: ${JSON.stringify(r)}`);
+      assert(/opgeslagen spel/.test(r.samen) && /record/.test(r.samen), `samenvatting klopt niet: ${JSON.stringify(r)}`);
+      assert(r.ok && r.gfx === '{"preset":"laag"}' && r.save === '{"v":2}' && r.best === '2000', `terugzetten klopt niet: ${JSON.stringify(r)}`);
+      assert(r.fout && r.knop, `foute bestanden of menuknop: ${JSON.stringify(r)}`);
+  } },
   { name: 'uitlegkaarten: alle kaarten openen, knop en toets J', query: '?autostart&t=11', async run(p) {
       const r = await p.evaluate(async () => { const O = OS, ok = [];
         for (const k of O.EXPL_ORDER) { O.openExpl(k); ok.push(document.querySelector('#explWin h2').textContent.includes(O.EXPL[k].t) && document.querySelector('#explWin .ex-sim') != null); }

@@ -1,7 +1,11 @@
 {
-  "build": "d5f906ac2a98",
-  "date": "2026-12-06",
+  "build": "06c6075112c9",
+  "date": "2026-12-07",
   "previous": [
+    "2a4caf9cad9b",
+    "89c7df370ec3",
+    "9306d925bb6d",
+    "d5f906ac2a98",
     "9c1ae0480bb0",
     "13f4c849181d",
     "04bc7c037def",
@@ -227,6 +231,10 @@
     "d5f906ac2a98": {
       "date": "2026-12-06",
       "text": "Slimme meters: last-gasp meldingen bij LS-storingen, spanning per adres op de kabeltablet en meter uitlezen aan de telefoon. Uitlegkaarten (toets J): keten, rollen, netcongestie, oplossingen, flex, aansluiten, storing en slimme meters"
+    },
+    "06c6075112c9": {
+      "date": "2026-12-07",
+      "text": "Topologiekleuring in SCADA (◐ Voeding, toets Y), back-up van spellen, records en instellingen maken en terugzetten (hoofdmenu), en een nieuwe storing: nulbreuk in een LS-kabel met afwijkende spanningen, kapotte apparaten en spoedmonteur"
     }
   }
 }

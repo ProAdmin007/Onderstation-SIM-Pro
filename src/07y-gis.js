@@ -94,7 +94,7 @@ function cableDist(c,x,z){let best={d:1e9,x:0,z:0,a:0},acc=0;for(let i=1;i<c.pts
 // ---- status per kabel: aan, uit, fout, warm (overbelast), open (kabelkast open)
 function cableState(c){if(c.kind==='ring'){const s=c.sec;return s.fault?'fout':!EN.has(s.node)?'uit':(s.temp||0)>CABLE.max?'warm':'aan';}
   if(c.kind==='feeder'){const f=c.f;return f.fault?'fout':!EN.has(f.node)?'uit':(f.temp||0)>CABLE.max?'warm':'aan';}
-  if(c.kind==='ls'){const g=c.g;return g.lvf?'fout':!lvgLive(g)?'uit':'aan';}
+  if(c.kind==='ls'){const g=c.g;return g.lvf||g.nul?'fout':!lvgLive(g)?'uit':'aan';}
   return c.kk.state!==1?'open':'aan';}
 const GIS_COL={aan10:'#3d9bff',aan20:'#b57cff',aanls:'#f2c94c',uit:'#7a828a',fout:'#ff3b3b',warm:'#ff9a2a',open:'#8fa0b0'};
 const cableCol=(c,st=cableState(c))=>st==='aan'?GIS_COL[c.kv===20?'aan20':c.kv===10?'aan10':'aanls']:GIS_COL[st];

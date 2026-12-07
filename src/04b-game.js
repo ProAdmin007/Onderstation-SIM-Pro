@@ -170,7 +170,8 @@ function renderMenu(){
     <div class="mh">Use cases · van signaal tot resultaat</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>LESSONS[k].uc).map(card).join('')}</div>
     <div class="mh">Achtergrond</div><div class="mgrid"><button class="mode" data-expl="keten"><span class="mt">📖 Uitleg · toets J</span><b>Hoe werkt het energiesysteem?</b><span class="md">De keten van centrale tot stopcontact, wie wat doet, waarom het net vol zit en wat je eraan kunt doen. Kort en zonder voorkennis.</span></button></div>
     <div class="mh">Leren · begeleide lessen</div><div class="mgrid">${Object.keys(LESSONS).filter(k=>!LESSONS[k].uc).map(card).join('')}</div>
-    <div class="mh">Scenario's</div><div class="mgrid">${['zkh','storm','piek','hitte','winter','blackout','dubbel','aanrijding','cyber','overstroming','zonnepiek','pinksteren','aardonweer','kraan','brand','datacenter','evenement','laadpiek'].map(card).join('')}</div>`;
+    <div class="mh">Scenario's</div><div class="mgrid">${['zkh','storm','piek','hitte','winter','blackout','dubbel','aanrijding','cyber','overstroming','zonnepiek','pinksteren','aardonweer','kraan','brand','datacenter','evenement','laadpiek'].map(card).join('')}</div>
+    <div id="bkWrap">${backupHtml()}</div>`;
   menuUpdate();   // updateknop bovenaan het menu
   document.querySelectorAll('#diff button').forEach(b=>b.classList.toggle('on',b.dataset.d===GAME.diff));
   document.querySelectorAll('#season button').forEach(b=>b.classList.toggle('on',b.dataset.s===GAME.season));

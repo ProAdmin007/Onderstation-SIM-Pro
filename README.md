@@ -41,7 +41,7 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
 | | |
 |---|---|
 | 🔌 **Echt schakelen** | 110/10/20 kV met lijnvelden, transformatoren, dubbelrail, railkoppelingen, aardschakelaars en **vergrendelingen**, synchrocheck, AVR en trappenschakelaars. |
-| ⚡ **Storingen** | Blikseminslag met AR, kabelfouten met kortsluitverklikkers, **aardfouten** (U0, zoeken door te schakelen), trafotrips (relais 86), railfouten, weigerende schakelaars (50BF), **koperdiefstal** en een **brandende distributietrafo** in een MS-station, en grote incidenten zoals brand, kraan of black-out. |
+| ⚡ **Storingen** | Blikseminslag met AR, kabelfouten met kortsluitverklikkers, **aardfouten** (U0, zoeken door te schakelen), trafotrips (relais 86), railfouten, weigerende schakelaars (50BF), **koperdiefstal** en een **brandende distributietrafo** in een MS-station, een **nulbreuk** in een LS-kabel, en grote incidenten zoals brand, kraan of black-out. |
 | 🏘️ **10 kV-ringen** | Negen MS-stations met normaal-open punten, terugvoeden, **kabeltemperatuur** per sectie en een koppelkabel naar **OS Meppel** van een andere netbeheerder. |
 | 🏠 **Laagspanning** | LS-velden per straat, **kabelkasten** tussen stations, **zonnepanelen** met overspanning, vaste trappen, **noodaggregaten**, alles lokaal of via een monteur. |
 | 👷 **Werkopdrachten** | Onderhoud met optionele **schakelbrief**, werk staken, monteurs met **portofoon**, revisies, **relaistest met testkoffer** en thermografie. |
@@ -157,6 +157,7 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
 | `WASD` / pijltjes | beeld schuiven | dubbelklik | daarheen vliegen |
 | `X` | röntgenblik: kabels in 3D | `G` | kabeltablet (GIS-kaart) |
 | `U` | begeleiding | `J` | uitleg: hoe werkt het energiesysteem |
+| `Y` | topologiekleuring in SCADA | | |
 | `Ctrl+S` | opslaan | `L` / `M` | labels / geluid |
 
 **Speelsnelheid** (bovenaan): 1× (echte tijd), 10×, **30× (standaard)**, 60× en 300×. Op 30× duurt een dienst van 8 uur 16 minuten en bewegen monteurs, busjes en brandweer op normaal tempo; 60× en 300× zijn om door te spoelen.
@@ -202,6 +203,7 @@ Bedoeld voor **bedrijfsvoerders en monteurs in opleiding**, studenten **elektrot
   - Bewaard worden: de stand van alle schakelaars, storingen, slijtage, temperaturen, de lopende werkopdracht (met je schakelbrief), weer, flex, beveiligingsinstellingen, score, statistieken en de tijdlijn, en van de kabels de moffen, het graafwerk en een bekende foutplek.
   - Reparaties en andere geplande gebeurtenissen worden bij het hervatten opnieuw ingepland. Een groot incident dat liep, wordt netjes afgerond.
   - Speel je een dienst tot het einde, dan verdwijnt het automatisch opgeslagen spel. Je eigen opslagplekken blijven bewaard.
+  - **Back-up:** onderaan het hoofdmenu maak je met *⬇ Back-up maken* één bestand van al je opgeslagen spellen, records en instellingen. Met *⬆ Back-up terugzetten* zet je hem terug, ook op een andere computer of in een andere browser. Van een record blijft de hoogste score staan.
 - **Pauzemenu (`Esc`):** hervatten, de dienst beëindigen met rapport, of de score opslaan en terug naar het hoofdmenu.
 - **Begeleiding** (toets `U` of de knop *Begeleiding*; in vrij spelen, diensten en scenario's): een paneel dat bij elke situatie uitlegt **wat er gebeurt**, **waarom** en **wat je moet doen**, met stappen die zichzelf afvinken zodra je ze hebt uitgevoerd en een knop om het juiste veld in SCADA te tonen. Het behandelt railfouten, spanningsloze rails, lijnen, trafo-uitval en -oververhitting, aardfouten, kabelfouten in velden en ringen, MS-stations (brand, koperdiefstal, beschadiging, zekeringen), aggregaten, over- en onderspanning, LS-storingen (die je niet in SCADA ziet), warme kabels, graafwerk, OS Meppel en grote incidenten. Is er niets aan de hand, dan geeft het tips. Het venster kun je verslepen aan de titelbalk en groter of kleiner maken met de hoek rechtsonder (met een scrollbalk als niet alles past); positie en grootte worden onthouden, en dubbelklikken op de titelbalk zet ze terug. Bij de eerste keer opstarten staat de begeleiding vanzelf aan; zet je hem uit, dan onthoudt het spel dat. De knop knippert als er een kritieke storing is terwijl de begeleiding dicht staat. Het kost geen punten en verandert niets aan het spel.
 - **Railfout in SCADA:** een rail met kortsluiting is rood gestippeld en knippert, met bovenin het tabblad *⚡ RAILFOUT rail …*.
@@ -435,6 +437,7 @@ Toets `B` of de knop *Beveiliging*.
 <summary><b>SCADA</b></summary>
 
 **SCADA** heeft tabbladen voor 10 kV, 20 kV, de ring, **Meppel**, **kabels**, **LS** en de **prognose**.
+  - **◐ Voeding** (in de legenda, of toets `Y`) zet de **topologiekleuring** aan: elk netdeel krijgt de kleur van de transformator die het voedt (T1, T2, T3 of OS Meppel), ook de MS-stations en de LS-velden. Een deel dat vanuit twee bronnen tegelijk gevoed wordt, is rood gestippeld. Na een paar omschakelingen zie je zo meteen hoe het net loopt.
   - Is er een storing in een deel van de installatie, dan **knippert het tabblad rood** tot hij is opgelost. Beweeg over het tabblad om te zien welke storing het is.
     - **10 kV:** kabelfout of uitval van een veld, railfout of dode rail A/B, T1 geblokkeerd, vastzittende schakelaar.
     - **20 kV:** hetzelfde voor rail C1/C2, T2 en de G-velden.
