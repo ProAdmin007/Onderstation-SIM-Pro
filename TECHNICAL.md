@@ -71,7 +71,7 @@ Het spel is één bestand: `index.html`. Je opent het lokaal in de browser (ook 
 | `src/` | De broncode: `00-head.html` (CSS, DOM, importmap, opening `<script type="module">`), ongeveer 66 `.js`-bestanden en `99-end.html` (sluit de tags). |
 | `index.html` | Het gebouwde spel. **Niet met de hand bewerken.** |
 | `version.json` | Versie-ID, datum, eerdere versies en korte samenvattingen per versie (voor de update-knop). |
-| `tests/` | `run.mjs` (testsuite), `scenarios.mjs` (bot die scenario's uitspeelt), `freeze.mjs` (stresstest), `lint.mjs`, `stamp.mjs`, `note.mjs`, screenshot-scripts. |
+| `tests/` | `run.mjs` (testsuite), `scenarios.mjs` (bot die scenario's uitspeelt), `freeze.mjs` (stresstest), `soak.mjs` (duurtest over alle modi), `lint.mjs`, `stamp.mjs`, `note.mjs`, screenshot-scripts. |
 | `docs/` | Afbeeldingen voor de README. |
 | `.github/workflows/test.yml` | CI: lint en testsuite bij elke push en pull request. |
 
@@ -593,7 +593,8 @@ Opties: `tow` (aggregaat op aanhanger, in het gras gezet met rook en geluid), `m
 | `npm run lint` | Lint (zie §2). |
 | `npm test` (`tests/run.mjs`) | Ongeveer 117 tests in headless Chrome (puppeteer-core, SwiftShader), in lite-modus en met meerdere werkers. Filter op naam: `npm test -- ring`. |
 | `npm run test:scenarios` (`tests/scenarios.mjs`) | Een bot speelt alle scenario's en beide diensten uit als een goede bedrijfsvoerder. Filter op naam: `node tests/scenarios.mjs datacenter`. |
-| `npm run test:stress` (`tests/freeze.mjs`) | Speelt minutenlang **met 3D-beeld** en vuurt storingen en acties af. Controleert fps, geheugen, `LOOP_ERR` en of de lus niet vastloopt. Met `NORENDER=1` worden alleen de JS-kosten gemeten. |
+| `npm run test:stress` (`tests/freeze.mjs`) | Speelt minutenlang **met 3D-beeld** en vuurt storingen en acties af. Controleert fps, geheugen, `LOOP_ERR` en of de lus niet vastloopt. Met `NORENDER=1` worden alleen de JS-kosten gemeten. Heeft een GPU nodig: op een server zonder videokaart haalt het 3D-beeld ±1 fps en meldt de test dat SIM.t stilstaat. |
+| `npm run test:soak` (`tests/soak.mjs`) | Duurtest: speelt elke modus uren door in stukken van 10 minuten, met willekeurige schakelacties, storingen (ook nulbreuk, LS-storing en RTU-uitval), markeringen en monteurs. Opent elk venster en controleert na elk stuk of alle waarden zinnig blijven (score, spanningen, stromen, temperaturen, standen, trendreeksen). Bij vrij spel en de diensten ook opslaan en hervatten. `node tests/soak.mjs [modus|all] [uren]`, herhalen met `SOAK_SEED=…`. |
 
 **Hoe een test werkt:**
 

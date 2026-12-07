@@ -37,9 +37,9 @@ function efFound(){const e=EF.on,dt=SIM.t-e.at;EF.on=null;GAME.flags.efFoundAt=S
     addTimer(rnd(40,70),()=>{s.fault=false;s.located=false;pushAlarm(`Storingsdienst: kabel ${secName(s)} gerepareerd – normaliseer de ring`,'ok');refreshAll();});}
   else if(e.fId){const f=FD(e.fId);f.fault={stage:'search',frac:f.prio?0:rnd(0.15,0.35)};
     pushAlarm(`U0 verdwenen na het uitschakelen van ${f.cb}: de aardfout zit in de kabel van ${f.id} ${f.name}. Storingsdienst onderweg`,'ok');
-    addTimer(rnd(10,18),()=>{if(!f.fault)return;f.fault.stage='isolated';f.outFrac=f.fault.frac;
+    const F=f.fault;addTimer(rnd(10,18),()=>{if(f.fault!==F)return;F.stage='isolated';f.outFrac=F.frac;   // alleen deze fout, niet een latere
       readyNotice(`Storingsdienst: aardfout in ${f.id} weggeschakeld – ${f.cb} mag weer IN${f.outFrac?` (${Math.round(f.cust*f.outFrac)} klanten wachten op reparatie)`:''}`,f.cb,()=>!D[f.cb].state);
-      addTimer(rnd(40,70),()=>{f.fault=null;f.outFrac=0;pushAlarm(`Storingsdienst: kabel ${f.id} gerepareerd`,'ok');});});}
+      addTimer(rnd(40,70),()=>{if(f.fault!==F)return;f.fault=null;f.outFrac=0;pushAlarm(`Storingsdienst: kabel ${f.id} gerepareerd`,'ok');});});}
   refreshAll();}
 
 function efTick(dm){const e=EF.on;if(!e)return;

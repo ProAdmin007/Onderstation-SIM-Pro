@@ -27,7 +27,9 @@ function meterTick(dm){nulTick(dm);LVG.forEach(g=>{const L=g.lvf;if(!L||L.theft|
 function meterFaults(add){nulFaults(add);LVG.forEach(g=>{const L=g.lvf;if(!L?.gasp||L.theft||knownOut(g))return;
   add('mg'+g.id,'warn',`LS-storing ${g.st.id} ${g.name}`,`📶 ${L.gn} slimme meters zonder spanning (last gasp)${L.disp?' · monteur onderweg':' · stuur een monteur (LS-venster, N)'}`,{tab:'L'},Math.round(g.cust*L.frac));});}
 // monteur sturen vanuit het LS-venster
-function meterDispatch(stId){const s=RING.stations.find(x=>x.id===stId);if(!s)return;if(nulDispatch(s,null))return;if(s.groups.some(g=>g.lvf?.disp))return deny('Er is al een monteur onderweg');dispatchLV(stId,null);}
+// id = een LS-groep (knop in het LS-venster) of een MS-station
+function meterDispatch(id){const g=LVG.find(x=>x.id===id),s=g?g.st:RING.stations.find(x=>x.id===id);if(!s)return;
+  if(g?.nul)return void nulDispatch(s,null,g);if(s.groups.some(x=>x.lvf?.disp))return deny('Er is al een monteur onderweg');dispatchLV(s.id,null);}
 // ---- meter uitlezen tijdens een telefoongesprek: welke spanning ziet de meter van de beller?
 function meterRead(c){const g=c.g,ms=meters(g);
   if(c.mi==null){const dead=g.lvf?ms.map((m,i)=>i).filter(i=>ms[i].f>1-g.lvf.frac):[];const bad=g.nul?ms.map((m,i)=>i).filter(i=>ms[i].f>g.nul.f0&&Math.abs(nulFactor(g,ms[i])-1)>0.15):[];c.mi=c.kind==='lv'&&dead.length?pick(dead):c.kind==='nul'&&bad.length?pick(bad):c.kind==='pv'?ms.length-1:Math.floor(Math.random()*ms.length);}

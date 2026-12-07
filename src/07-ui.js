@@ -110,7 +110,7 @@ function setTab(t){SLD.tab=t;if(t==='P')setTimeout(renderProg);if(t==='K')setTim
   document.querySelectorAll('#sldTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
 // nodeClass: met de topologiekleuring aan (07zf-topo.js) krijgt elk gevoed netdeel de kleur van zijn bron
 function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(SLD.rtuAny&&rtuNodes().has(n))return 'unkn';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
-function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',cls);});}
+function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',el.classList.contains('trk')?cls+' trk':cls);});}
 function updateSLD(){
   if(SLD.topo){topoCompute();renderTopoLegend();}
   SLD.nodes.forEach(el=>el.setAttribute('class',el.dataset.c+' '+nodeClass(el.dataset.n)));
@@ -125,7 +125,7 @@ function updateSLD(){
     setM('to'+Tn,t.blocked?'86 BLOKKADE':`${Math.round(t.oil)}°C · t${t.tap}${t.avr==='auto'?'A':'H'}`,t.blocked||t.oil>90?'bad':'m');});
   setM('rt'+RES,`stand ${D[RES].ratio} kV${D[RES].ratioBusy?'…':''}`);
   BUS_IDS.forEach(b=>setM(b,`${fx(FLOW.U[b],2)} kV`));
-  RING.stations.forEach(s=>{const on=EN.has(s.node),u=nodeU(s.node);setM('fi'+s.id,s.flag?'⚑':s.efFlag?'⏚':'');setM('stc'+s.id,`${s.cust>=1000?fx(s.cust/1000)+'k':s.cust} kl`);setM('stp'+s.id,on?`${fx(s.P,2)} MW`:'UIT',on?'m':'bad');setM('stu'+s.id,on?`${fx(u,2)} kV`:'',u<9.9?'bad':'');});
+  RING.stations.forEach(s=>{const on=EN.has(s.node),u=nodeU(s.node);setM('fi'+s.id,s.flag?'⚑':s.efFlag?'⏚':'');setM('stc'+s.id,`${s.cust>=1000?fx(s.cust/1000)+'k':s.cust} kl`);setM('stp'+s.id,on?`${fx(s.P,2)} MW`:'UIT',on?'m':'bad');setM('stu'+s.id,on?`${fx(u,2)} kV`:'',u<9.9?'bad':'nrm');});
   RING.secs.forEach(s=>(SLD.byNode[s.node]||[]).forEach(el=>{el.classList.toggle('ovl',s.load>0.85&&s.load<=1);el.classList.toggle('ovl2',s.load>1);}));
   FEEDERS.filter(f=>f.ring).forEach(f=>setM('fa'+f.id,`V-${f.id} · rail ${BUS_BAND[railOf(f.sel)]?.[2]||'–'} · ${Math.round(D[f.cb].I)} A`));
   RING.secs.forEach(s=>setM('flt'+s.id,s.fault?'⚡':''));

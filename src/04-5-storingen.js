@@ -33,9 +33,9 @@ function feederFault(forceF,searchMin,forceIk){const c=FEEDERS.filter(f=>D[f.cb]
   const ts=searchMin||rnd(12,25);
   pushAlarm(`${f.cb} ${f.name}: overstroombeveiliging I>> – ${why}`,'crit');
   pushAlarm(`Storingsdienst: monteur onderweg naar ${f.id}, foutzoeken ±${Math.round(ts)} min. Veld nog niet inschakelen!`,'info');
-  addTimer(ts,()=>{f.fault.stage='isolated';f.outFrac=f.fault.frac;
+  addTimer(ts,()=>{const F=f.fault;if(!F)return;F.stage='isolated';f.outFrac=F.frac;   // de fout kan intussen al verholpen zijn
     readyNotice(`Storingsdienst: fout in ${f.id} ${f.name} gevonden en weggeschakeld – ${f.cb} mag weer IN${f.outFrac?` (${Math.round(f.cust*f.outFrac)} klanten wachten nog op reparatie)`:''}`,f.cb,()=>!D[f.cb].state);
-    const F=f.fault;if(!F)return;F.spot??=faultSpot(cableOf(f));const dur=rnd(40,80);F.repairAt=SIM.t+dur;addTimer(dur,()=>feederRepair(f));});
+    F.spot??=faultSpot(cableOf(f));const dur=rnd(40,80);F.repairAt=SIM.t+dur;addTimer(dur,()=>feederRepair(f));});
   refreshAll();}
 const BUSF={};   // rails met een kortsluiting (tot de monteur hem heeft verholpen)
 function busFault(bus,repairMin){if(BUSF[bus]||!EN.has(bus))return null;const nm=BUS_BAND[bus][2],kv=is20(bus)?20:10;

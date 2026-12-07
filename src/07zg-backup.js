@@ -9,7 +9,7 @@ function backupData(){const data={};
   return {app:'OS Zuidwolde',kind:'backup',v:1,build:BUILD_ID,date:new Date().toISOString(),data};}
 // wat zit er in een back-up? (voor de melding)
 function backupSummary(data){const ks=Object.keys(data),n=re=>ks.filter(k=>re.test(k)).length;
-  const parts=[[n(/^osz-save(-|$)/),'opgeslagen spel','opgeslagen spellen'],[n(/^osz-best-/),'record','records'],[n(/^osz-(gfx|audio|mouse|automeet|coach|coachbox|sldz)$/),'instelling','instellingen']];
+  const parts=[[n(/^osz-save(-[123])?$/),'opgeslagen spel','opgeslagen spellen'],[n(/^osz-best-/),'record','records'],[n(/^osz-(gfx|audio|mouse|automeet|coach|coachbox|sldz)$/),'instelling','instellingen']];
   return parts.filter(p=>p[0]).map(([c,a,b])=>`${c} ${c===1?a:b}`).join(', ')||'geen gegevens';}
 function exportBackup(){const b=backupData(),d=new Date(),ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`os-zuidwolde-backup-${ymd}.json`;

@@ -32,7 +32,8 @@
     "lint": "node tests/lint.mjs",
     "test": "node tests/run.mjs",
     "test:scenarios": "node tests/scenarios.mjs",
-    "test:stress": "node tests/freeze.mjs 10"
+    "test:stress": "node tests/freeze.mjs 10",
+    "test:soak": "node tests/soak.mjs all 4"
   },
   "devDependencies": {
     "puppeteer-core": "^23.11.1"

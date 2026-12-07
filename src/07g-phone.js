@@ -8,10 +8,10 @@ const mvOutage=()=>LVG.some(g=>g.cust>1&&g.kind!=='ovl'&&knownOut(g));
 function toTape(g){PHONE.stats.tape++;PHONE.tapeNew[g.st.id]=(PHONE.tapeNew[g.st.id]||0)+1;}
 const CALLERS=['mevrouw De Vries','meneer Jansen','mevrouw Bakker','meneer Visser','mevrouw Smit','meneer Mulder','mevrouw Bos','meneer Dekker','mevrouw Hendriks','meneer Van Dijk','mevrouw Meijer','meneer De Boer'];
 const placeOf=g=>{const m=g.name.match(/^(Woningen|Appartementen) (.+)$/);return m?{addr:`${m[2]} ${Math.floor(rnd(2,140))}`,biz:false}:{addr:g.name,biz:true};};
-function lvFault(force){const c=LVG.filter(g=>g.cust>1&&!g.lvf&&EN.has(g.node)&&g.kind!=='ovl'&&(!force||g.id===force));if(!c.length)return feederFault();
+function lvFault(force){const c=LVG.filter(g=>g.cust>1&&!g.lvf&&!g.nul&&EN.has(g.node)&&g.kind!=='ovl'&&(!force||g.id===force));if(!c.length)return feederFault();
   const g=pick(c);g.lvf={at:SIM.t,frac:rnd(0.2,0.55)};g.outFrac=g.lvf.frac;GAME.stats.lvf=(GAME.stats.lvf||0)+1;
   addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(rnd(7,11),()=>g.lvf&&callFrom(g,'lv'));
-  addTimer(150,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} na veel klachten alsnog verholpen`,'warn');});}
+  addTimer(150,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} na veel klachten alsnog verholpen`,'warn');});return g;}
 function callFrom(g,kind){if(!g||(PHONE.cd[g.id]||-99)>SIM.t-12)return;PHONE.cd[g.id]=SIM.t;if(knownOut(g))return toTape(g);if(PHONE.queue.length>=3)return;const pl=placeOf(g);
   const who=pl.biz?`de bedrijfsleider van ${g.name}`:pick(CALLERS);
   const say=kind==='nul'?pick(['Mijn lampen branden ineens heel fel en nu is de televisie kapot!','Bij ons flikkert alles en de magnetron begon te roken. De buren hebben juist bijna geen licht.','Mijn wasmachine is ermee opgehouden en de lampen doen raar: de een fel, de ander zwak.'])
@@ -49,11 +49,16 @@ function phoneAnswer(choice,st){const c=PHONE.cur;if(!c)return;PHONE.queue=PHONE
   pushAlarm(`☎ ${c.who} (${c.addr}): “${c.say}”`,'radio');
   if(c.kind==='nul'){if(choice==='send'&&st)dispatchLV(st,c);else if(choice==='known'&&c.g.nul?.disp)good(3,'Klant geïnformeerd: monteur is onderweg');else bad(choice==='own'?-15:-10,choice==='own'?'Nulbreuk ligt niet bij de klant':'Nulbreuk: stuur direct een monteur');}
   else if(c.kind==='pv'){if(choice==='known')good(3,'Klant geïnformeerd over de spanning');else bad(-10,choice==='own'?'Spanningsprobleem ligt niet bij de klant':'Geen LS-storing: het is de spanning');}
-  else if(choice==='known'){if(mvOut)good(5,'Klant goed geïnformeerd');else bad(-10,'Klant verkeerd geïnformeerd');}
+  else if(choice==='known'){if(mvOut||c.g.lvf?.disp)good(5,'Klant goed geïnformeerd');else bad(-10,'Klant verkeerd geïnformeerd');}
   else if(choice==='own'){if(c.kind==='house'&&!mvOut&&!lv)good(10,'Juist advies: eigen installatie');else bad(-15,'Klant ten onrechte doorverwezen');}
   else if(choice==='send'&&st){dispatchLV(st,c);}
   renderPhone();}
-function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;if(nulDispatch(s,c))return;   // nulbreuk: spoed (07zh-nulbreuk.js)
+function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;
+  // nulbreuk (07zh-nulbreuk.js): spoedmonteur als de melding erover gaat, of als er op dit station geen gewone LS-storing open staat
+  const ng=s.groups.find(x=>x.nul&&!x.nul.disp),lv=s.groups.some(x=>x.lvf&&!x.lvf.theft&&!x.lvf.disp);
+  if(ng&&(c?.kind==='nul'||!lv))return void nulDispatch(s,c,ng);
+  if(c?.kind==='nul'&&s.groups.some(x=>x.nul?.disp))return deny('Er is al een spoedmonteur onderweg voor de nulbreuk');
+  if(!lv&&s.groups.some(x=>x.lvf?.disp))return deny(`Er is al een monteur onderweg naar ${s.id}`);
   pushAlarm(`Monteur onderweg naar ${s.id} ${s.name} voor een LS-storing${c?` (melding ${c.addr})`:''}`,'op');
   const v=VIEWS[s.id];if(v)crewDispatch({box:v.box,n:1,say:`LS-storing zoeken ${s.id}`,from:V3(s.pos[0]+6,0,s.pos[1]-8),until:()=>SIM.t>t0+rep+2});
   const t0=SIM.t,rep=rnd(14,22);s.groups.forEach(g=>{if(g.lvf)g.lvf.disp=true;});

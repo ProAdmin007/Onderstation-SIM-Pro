@@ -34,8 +34,8 @@ function markTick(){SLD.rtuAny=RING.stations.some(rtuDown);RING.stations.forEach
 // ---- tekenen: badges bij gemarkeerde velden, vraagtekens en onbekende meetwaarden bij een RTU-storing
 function markRender(){const svg=$('#sld');if(!svg||!SW_TYPES||!D)return;
   for(const [id,els] of Object.entries(SLD.devs)){const d=D[id];if(!SW_TYPES.includes(d.type))continue;const m=markOf(id),unk=rtuDown(rtuStationOf(id)),key=(m||'')+(unk?'?':'');
-    els.forEach(el=>{el.classList.toggle('unk',unk);el.classList.toggle('marked',!!m);if(el.dataset.mk===key)return;el.dataset.mk=key;el.querySelector(':scope>.mkb')?.remove();if(!key)return;
-      let bb;try{bb=el.getBBox();}catch(e){return;}const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','mkb'+(m?' '+m:'')+(unk?' unkb':''));
+    els.forEach(el=>{el.classList.toggle('unk',unk);el.classList.toggle('marked',!!m);if(el.dataset.mk===key)return;el.querySelector(':scope>.mkb')?.remove();if(!key){el.dataset.mk='';return;}
+      let bb;try{bb=el.getBBox();}catch(e){return;}if(!bb.width&&!bb.height)return;el.dataset.mk=key;const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','mkb'+(m?' '+m:'')+(unk?' unkb':''));
       t.setAttribute('x',(bb.x+bb.width+1).toFixed(1));t.setAttribute('y',(bb.y+8).toFixed(1));t.textContent=(m?SCADA_MARKS[m].icon:'')+(unk?'?':'');el.appendChild(t);});}
   RING.stations.forEach(s=>{if(!rtuDown(s))return;setM('stp'+s.id,'? MW','unkm');setM('stu'+s.id,'? kV','unkm');setM('fi'+s.id,'');});}
 // ---- veldpaneel: markeerknoppen

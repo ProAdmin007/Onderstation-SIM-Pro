@@ -109,7 +109,7 @@ function resumeTimers(){
   Object.keys(BUSF).forEach(b=>addTimer(rnd(15,30),()=>{delete BUSF[b];readyNotice(`Rail ${BUSES[b].nm}: fout verholpen – de rail mag weer onder spanning`,null);refreshAll();}));
   if(!SIM.meppel.avail)addTimer(rnd(5,15),()=>{Object.assign(SIM.meppel,{avail:true,reason:''});readyNotice('Netbeheer Noord: OS Meppel weer onder spanning',null);refreshAll();});
   RING.stations.forEach(s=>{if(s.fuse)addTimer(rnd(8,15),()=>{s.fuse=false;readyNotice(`${s.id}: nieuwe zekeringen geplaatst – ${s.id}-T mag weer dicht`,s.id+'-T',()=>!D[s.id+'-T'].state);});});
-  LVG.forEach(g=>{if(!g.lvf)return;addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(90,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} verholpen`,'warn');});});}
+  LVG.forEach(g=>{if(!g.lvf)return;g.lvf.disp=false;addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(90,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} verholpen`,'warn');});});}
 // ---- automatisch opslaan: elke 2 minuten en bij het sluiten van de pagina
 setInterval(()=>{if(canSave()&&!SIM.paused)saveGame(true);},120000);
 addEventListener('beforeunload',()=>{if(canSave())saveGame(true);});

@@ -282,7 +282,7 @@ const TESTS = [
         T.step(1.5); const gasp = !!g.lvf.gasp, inLijst = O.activeFaults().some(f => f.key === 'mgMS1-G2');
         const dood = ms.filter(m => O.meterU(g, m) === 0), eind = dood.every(m => m.f > 1 - g.lvf.frac);
         const leesLv = O.meterRead({ g, kind: 'lv' }), leesHuis = O.meterRead({ g: O.LVG.find(x => x.id === 'MS3-G1'), kind: 'house' });
-        O.openLS('MS1'); const knop = !!document.querySelector('#lsWin [data-lsf="MS1"]'); document.querySelector('#lsWin [data-lsf="MS1"]')?.click();
+        O.openLS('MS1'); const knop = !!document.querySelector('#lsWin [data-lsf="MS1-G2"]'); document.querySelector('#lsWin [data-lsf="MS1-G2"]')?.click();
         const onderweg = !!g.lvf.disp; O.closeLS?.(); T.step(25);
         return { normaal, oplopend, tevroeg, gasp, inLijst, dood: dood.length, n: ms.length, eind, leesLv, leesHuis, knop, onderweg, opgelost: !g.lvf, weg: !O.activeFaults().some(f => f.key === 'mgMS1-G2') }; });
       assert(r.normaal && r.oplopend, `meters niet normaal: ${JSON.stringify(r)}`);
@@ -296,7 +296,7 @@ const TESTS = [
         const g = O.nulFault('MS1-G1'); T.step(0.2); const rg = O.meterRange(g), s0 = O.GAME.score, tevroeg = !g.nul.gasp;
         T.step(1.5); const gasp = !!g.nul.gasp, crit = O.activeFaults().some(f => f.key === 'nbMS1-G1' && f.sev === 'crit'), schade = O.GAME.score < s0;
         const lees = O.meterRead({ g, kind: 'nul' }), coach = O.coachCards?.().some?.(c => c.key === 'nbMS1-G1');
-        O.openLS('MS1'); const knop = document.querySelector('#lsWin [data-lsf="MS1"]'); knop?.click(); const onderweg = !!g.nul?.disp; O.closeLS();
+        O.openLS('MS1'); const knop = document.querySelector('#lsWin [data-lsf="MS1-G1"]'); knop?.click(); const onderweg = !!g.nul?.disp; O.closeLS();
         T.step(16); const veilig = O.D['MS1-G1'].state === 0, rep = !!g.nul?.rep;
         T.step(50); const hersteld = !g.nul, nogUit = O.D['MS1-G1'].state === 0;
         O.lsSwitchOrder('MS1-G1', 1); T.step(20); const rg2 = O.meterRange(g);
@@ -306,6 +306,22 @@ const TESTS = [
       assert(/boven|onder/.test(r.lees), `meter van de beller toont geen afwijking: ${JSON.stringify(r)}`);
       assert(r.knop && r.onderweg && r.veilig && r.rep && r.hersteld && r.nogUit, `spoedmonteur werkt niet: ${JSON.stringify(r)}`);
       assert(r.aan === 1 && r.rg2 && r.rg2[1] <= 253 && r.rg2[0] >= 207, `na herstel niet normaal: ${JSON.stringify(r)}`);
+  } },
+  { name: 'regressie: LS-storing en nulbreuk op één station, telefoon na uitsturen, hervatten', query: '?autostart&t=19', async run(p) {
+      const r = await p.evaluate(async () => { T.quiet(); const O = OS; O.SIM.paused = false; T.step(0.3);
+        const gN = O.nulFault('MS1-G1'), gL = O.lvFault('MS1-G2'); T.step(0.2);
+        O.dispatchLV('MS1', { g: gL, kind: 'lv', addr: 'x' }); const lvWeg = !!gL.lvf?.disp, nulNiet = !gN.nul.disp;
+        O.dispatchLV('MS1', { g: gN, kind: 'nul', addr: 'y' }); const nulWeg = !!gN.nul.disp;
+        const s0 = O.GAME.score; O.PHONE.cur = { g: gL, kind: 'lv', who: 'a', addr: 'b', say: 'c' }; O.phoneAnswer('known'); const known = O.GAME.score > s0;
+        const g3 = O.LVG.find(x => x.id !== gN.id && x.id !== gL.id && x.cust > 1 && O.EN().has(x.node)); const kanLv = !O.LVG.filter(x => x.nul).some(x => x.lvf);
+        const s = O.RING.stations[0]; O.setMark(O.RING.stations[0].groups[0].id, null);
+        O.SLD.meas = O.SLD.meas || {}; O.rtuFail(s.id, 1); O.updateSLD(); T.step(2); O.updateSLD();
+        const stu = [...(O.SLD.meas['stu' + s.id] || [])].some(el => el.classList.contains('unkm'));
+        return { lvWeg, nulNiet, nulWeg, known, kanLv, stu }; });
+      assert(r.lvWeg && r.nulNiet, `LS-storing kreeg geen gewone monteur of de nulbreuk nam het over: ${JSON.stringify(r)}`);
+      assert(r.nulWeg, `nulbreuk kreeg geen spoedmonteur naast een LS-storing: ${JSON.stringify(r)}`);
+      assert(r.known, `'bekend' na uitsturen hoort goed te zijn: ${JSON.stringify(r)}`);
+      assert(r.kanLv && !r.stu, `LS-storing op een nulbreukgroep of stationsspanning blijft '?': ${JSON.stringify(r)}`);
   } },
   { name: 'topologiekleuring: netdelen in de kleur van hun trafo, ook na omschakelen', query: '?autostart&t=12', async run(p) {
       const r = await p.evaluate(() => { T.quiet(); const O = OS; T.step(0.3); O.setTopo(true); const S = O.SLD.topoSrc, ms = O.RING.stations[0].node;
@@ -1237,7 +1253,8 @@ const TESTS = [
       assert(Math.abs(na.score - voor.score) <= 5 && Math.abs(na.t - voor.t) <= 1, `score/tijd wijken af: ${na.score}/${na.t} ≠ ${voor.score}/${voor.t}`);   // het spel liep nog even door na het opslaan
       for (const k of ['f6', 'task', 'f5', 'k23', 'wear', 'flex']) assert(JSON.stringify(na[k]) === JSON.stringify(voor[k]), `${k} na hervatten ${JSON.stringify(na[k])} ≠ ${JSON.stringify(voor[k])}`);
       assert(na.rec >= voor.rec && na.menu && na.loopt && na.mode === 'free', `hervatten niet compleet: ${JSON.stringify(na)}`);
-      const later = await p.evaluate(() => { const O = OS; for (let k = 0; k < 30; k++) T.step(5); return { f5: !O.FEEDERS.find(f => f.id === 'F5').fault, k23: !O.RING.secs.find(s => s.id === 'K23').fault }; });
+      // per stap kijken: een latere graafschade (KLIC) kan dezelfde kabel opnieuw raken
+      const later = await p.evaluate(() => { const O = OS, r = { f5: false, k23: false }; for (let k = 0; k < 30; k++) { T.step(5); r.f5 ||= !O.FEEDERS.find(f => f.id === 'F5').fault; r.k23 ||= !O.RING.secs.find(s => s.id === 'K23').fault; } return r; });
       assert(later.f5 && later.k23, `storingen worden na hervatten niet meer gerepareerd: ${JSON.stringify(later)}`);
   } },
   { name: 'Esc opent pauzemenu en pauzeert', query: '?autostart', async run(p) {

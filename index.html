@@ -2439,9 +2439,9 @@ function feederFault(forceF,searchMin,forceIk){const c=FEEDERS.filter(f=>D[f.cb]
   const ts=searchMin||rnd(12,25);
   pushAlarm(`${f.cb} ${f.name}: overstroombeveiliging I>> – ${why}`,'crit');
   pushAlarm(`Storingsdienst: monteur onderweg naar ${f.id}, foutzoeken ±${Math.round(ts)} min. Veld nog niet inschakelen!`,'info');
-  addTimer(ts,()=>{f.fault.stage='isolated';f.outFrac=f.fault.frac;
+  addTimer(ts,()=>{const F=f.fault;if(!F)return;F.stage='isolated';f.outFrac=F.frac;   // de fout kan intussen al verholpen zijn
     readyNotice(`Storingsdienst: fout in ${f.id} ${f.name} gevonden en weggeschakeld – ${f.cb} mag weer IN${f.outFrac?` (${Math.round(f.cust*f.outFrac)} klanten wachten nog op reparatie)`:''}`,f.cb,()=>!D[f.cb].state);
-    const F=f.fault;if(!F)return;F.spot??=faultSpot(cableOf(f));const dur=rnd(40,80);F.repairAt=SIM.t+dur;addTimer(dur,()=>feederRepair(f));});
+    F.spot??=faultSpot(cableOf(f));const dur=rnd(40,80);F.repairAt=SIM.t+dur;addTimer(dur,()=>feederRepair(f));});
   refreshAll();}
 const BUSF={};   // rails met een kortsluiting (tot de monteur hem heeft verholpen)
 function busFault(bus,repairMin){if(BUSF[bus]||!EN.has(bus))return null;const nm=BUS_BAND[bus][2],kv=is20(bus)?20:10;
@@ -2995,9 +2995,9 @@ function efFound(){const e=EF.on,dt=SIM.t-e.at;EF.on=null;GAME.flags.efFoundAt=S
     addTimer(rnd(40,70),()=>{s.fault=false;s.located=false;pushAlarm(`Storingsdienst: kabel ${secName(s)} gerepareerd – normaliseer de ring`,'ok');refreshAll();});}
   else if(e.fId){const f=FD(e.fId);f.fault={stage:'search',frac:f.prio?0:rnd(0.15,0.35)};
     pushAlarm(`U0 verdwenen na het uitschakelen van ${f.cb}: de aardfout zit in de kabel van ${f.id} ${f.name}. Storingsdienst onderweg`,'ok');
-    addTimer(rnd(10,18),()=>{if(!f.fault)return;f.fault.stage='isolated';f.outFrac=f.fault.frac;
+    const F=f.fault;addTimer(rnd(10,18),()=>{if(f.fault!==F)return;F.stage='isolated';f.outFrac=F.frac;   // alleen deze fout, niet een latere
       readyNotice(`Storingsdienst: aardfout in ${f.id} weggeschakeld – ${f.cb} mag weer IN${f.outFrac?` (${Math.round(f.cust*f.outFrac)} klanten wachten op reparatie)`:''}`,f.cb,()=>!D[f.cb].state);
-      addTimer(rnd(40,70),()=>{f.fault=null;f.outFrac=0;pushAlarm(`Storingsdienst: kabel ${f.id} gerepareerd`,'ok');});});}
+      addTimer(rnd(40,70),()=>{if(f.fault!==F)return;f.fault=null;f.outFrac=0;pushAlarm(`Storingsdienst: kabel ${f.id} gerepareerd`,'ok');});});}
   refreshAll();}
 
 function efTick(dm){const e=EF.on;if(!e)return;
@@ -4589,7 +4589,7 @@ function setTab(t){SLD.tab=t;if(t==='P')setTimeout(renderProg);if(t==='K')setTim
   document.querySelectorAll('#sldTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
 // nodeClass: met de topologiekleuring aan (07zf-topo.js) krijgt elk gevoed netdeel de kleur van zijn bron
 function nodeClass(n){if(BUSF[n])return 'busfault';if(ER.has(n))return 'earth';if(SLD.rtuAny&&rtuNodes().has(n))return 'unkn';if(!EN.has(n))return 'dead';if(SLD.topo){const k=SLD.topoSrc?.[n];if(k)return 'tp tp'+k;}const v=lvl(n);return v===110?'hv':v===20?'mv20':v<1?'lv':'mv';}
-function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',cls);});}
+function setM(k,txt,cls){(SLD.meas[k]||[]).forEach(el=>{el.textContent=txt;if(cls)el.setAttribute('class',el.classList.contains('trk')?cls+' trk':cls);});}
 function updateSLD(){
   if(SLD.topo){topoCompute();renderTopoLegend();}
   SLD.nodes.forEach(el=>el.setAttribute('class',el.dataset.c+' '+nodeClass(el.dataset.n)));
@@ -4604,7 +4604,7 @@ function updateSLD(){
     setM('to'+Tn,t.blocked?'86 BLOKKADE':`${Math.round(t.oil)}°C · t${t.tap}${t.avr==='auto'?'A':'H'}`,t.blocked||t.oil>90?'bad':'m');});
   setM('rt'+RES,`stand ${D[RES].ratio} kV${D[RES].ratioBusy?'…':''}`);
   BUS_IDS.forEach(b=>setM(b,`${fx(FLOW.U[b],2)} kV`));
-  RING.stations.forEach(s=>{const on=EN.has(s.node),u=nodeU(s.node);setM('fi'+s.id,s.flag?'⚑':s.efFlag?'⏚':'');setM('stc'+s.id,`${s.cust>=1000?fx(s.cust/1000)+'k':s.cust} kl`);setM('stp'+s.id,on?`${fx(s.P,2)} MW`:'UIT',on?'m':'bad');setM('stu'+s.id,on?`${fx(u,2)} kV`:'',u<9.9?'bad':'');});
+  RING.stations.forEach(s=>{const on=EN.has(s.node),u=nodeU(s.node);setM('fi'+s.id,s.flag?'⚑':s.efFlag?'⏚':'');setM('stc'+s.id,`${s.cust>=1000?fx(s.cust/1000)+'k':s.cust} kl`);setM('stp'+s.id,on?`${fx(s.P,2)} MW`:'UIT',on?'m':'bad');setM('stu'+s.id,on?`${fx(u,2)} kV`:'',u<9.9?'bad':'nrm');});
   RING.secs.forEach(s=>(SLD.byNode[s.node]||[]).forEach(el=>{el.classList.toggle('ovl',s.load>0.85&&s.load<=1);el.classList.toggle('ovl2',s.load>1);}));
   FEEDERS.filter(f=>f.ring).forEach(f=>setM('fa'+f.id,`V-${f.id} · rail ${BUS_BAND[railOf(f.sel)]?.[2]||'–'} · ${Math.round(D[f.cb].I)} A`));
   RING.secs.forEach(s=>setM('flt'+s.id,s.fault?'⚡':''));
@@ -5206,10 +5206,10 @@ const mvOutage=()=>LVG.some(g=>g.cust>1&&g.kind!=='ovl'&&knownOut(g));
 function toTape(g){PHONE.stats.tape++;PHONE.tapeNew[g.st.id]=(PHONE.tapeNew[g.st.id]||0)+1;}
 const CALLERS=['mevrouw De Vries','meneer Jansen','mevrouw Bakker','meneer Visser','mevrouw Smit','meneer Mulder','mevrouw Bos','meneer Dekker','mevrouw Hendriks','meneer Van Dijk','mevrouw Meijer','meneer De Boer'];
 const placeOf=g=>{const m=g.name.match(/^(Woningen|Appartementen) (.+)$/);return m?{addr:`${m[2]} ${Math.floor(rnd(2,140))}`,biz:false}:{addr:g.name,biz:true};};
-function lvFault(force){const c=LVG.filter(g=>g.cust>1&&!g.lvf&&EN.has(g.node)&&g.kind!=='ovl'&&(!force||g.id===force));if(!c.length)return feederFault();
+function lvFault(force){const c=LVG.filter(g=>g.cust>1&&!g.lvf&&!g.nul&&EN.has(g.node)&&g.kind!=='ovl'&&(!force||g.id===force));if(!c.length)return feederFault();
   const g=pick(c);g.lvf={at:SIM.t,frac:rnd(0.2,0.55)};g.outFrac=g.lvf.frac;GAME.stats.lvf=(GAME.stats.lvf||0)+1;
   addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(rnd(7,11),()=>g.lvf&&callFrom(g,'lv'));
-  addTimer(150,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} na veel klachten alsnog verholpen`,'warn');});}
+  addTimer(150,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} na veel klachten alsnog verholpen`,'warn');});return g;}
 function callFrom(g,kind){if(!g||(PHONE.cd[g.id]||-99)>SIM.t-12)return;PHONE.cd[g.id]=SIM.t;if(knownOut(g))return toTape(g);if(PHONE.queue.length>=3)return;const pl=placeOf(g);
   const who=pl.biz?`de bedrijfsleider van ${g.name}`:pick(CALLERS);
   const say=kind==='nul'?pick(['Mijn lampen branden ineens heel fel en nu is de televisie kapot!','Bij ons flikkert alles en de magnetron begon te roken. De buren hebben juist bijna geen licht.','Mijn wasmachine is ermee opgehouden en de lampen doen raar: de een fel, de ander zwak.'])
@@ -5247,11 +5247,16 @@ function phoneAnswer(choice,st){const c=PHONE.cur;if(!c)return;PHONE.queue=PHONE
   pushAlarm(`☎ ${c.who} (${c.addr}): “${c.say}”`,'radio');
   if(c.kind==='nul'){if(choice==='send'&&st)dispatchLV(st,c);else if(choice==='known'&&c.g.nul?.disp)good(3,'Klant geïnformeerd: monteur is onderweg');else bad(choice==='own'?-15:-10,choice==='own'?'Nulbreuk ligt niet bij de klant':'Nulbreuk: stuur direct een monteur');}
   else if(c.kind==='pv'){if(choice==='known')good(3,'Klant geïnformeerd over de spanning');else bad(-10,choice==='own'?'Spanningsprobleem ligt niet bij de klant':'Geen LS-storing: het is de spanning');}
-  else if(choice==='known'){if(mvOut)good(5,'Klant goed geïnformeerd');else bad(-10,'Klant verkeerd geïnformeerd');}
+  else if(choice==='known'){if(mvOut||c.g.lvf?.disp)good(5,'Klant goed geïnformeerd');else bad(-10,'Klant verkeerd geïnformeerd');}
   else if(choice==='own'){if(c.kind==='house'&&!mvOut&&!lv)good(10,'Juist advies: eigen installatie');else bad(-15,'Klant ten onrechte doorverwezen');}
   else if(choice==='send'&&st){dispatchLV(st,c);}
   renderPhone();}
-function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;if(nulDispatch(s,c))return;   // nulbreuk: spoed (07zh-nulbreuk.js)
+function dispatchLV(stId,c){const s=RING.stations.find(x=>x.id===stId);if(!s)return;
+  // nulbreuk (07zh-nulbreuk.js): spoedmonteur als de melding erover gaat, of als er op dit station geen gewone LS-storing open staat
+  const ng=s.groups.find(x=>x.nul&&!x.nul.disp),lv=s.groups.some(x=>x.lvf&&!x.lvf.theft&&!x.lvf.disp);
+  if(ng&&(c?.kind==='nul'||!lv))return void nulDispatch(s,c,ng);
+  if(c?.kind==='nul'&&s.groups.some(x=>x.nul?.disp))return deny('Er is al een spoedmonteur onderweg voor de nulbreuk');
+  if(!lv&&s.groups.some(x=>x.lvf?.disp))return deny(`Er is al een monteur onderweg naar ${s.id}`);
   pushAlarm(`Monteur onderweg naar ${s.id} ${s.name} voor een LS-storing${c?` (melding ${c.addr})`:''}`,'op');
   const v=VIEWS[s.id];if(v)crewDispatch({box:v.box,n:1,say:`LS-storing zoeken ${s.id}`,from:V3(s.pos[0]+6,0,s.pos[1]-8),until:()=>SIM.t>t0+rep+2});
   const t0=SIM.t,rep=rnd(14,22);s.groups.forEach(g=>{if(g.lvf)g.lvf.disp=true;});
@@ -5706,7 +5711,7 @@ function resumeTimers(){
   Object.keys(BUSF).forEach(b=>addTimer(rnd(15,30),()=>{delete BUSF[b];readyNotice(`Rail ${BUSES[b].nm}: fout verholpen – de rail mag weer onder spanning`,null);refreshAll();}));
   if(!SIM.meppel.avail)addTimer(rnd(5,15),()=>{Object.assign(SIM.meppel,{avail:true,reason:''});readyNotice('Netbeheer Noord: OS Meppel weer onder spanning',null);refreshAll();});
   RING.stations.forEach(s=>{if(s.fuse)addTimer(rnd(8,15),()=>{s.fuse=false;readyNotice(`${s.id}: nieuwe zekeringen geplaatst – ${s.id}-T mag weer dicht`,s.id+'-T',()=>!D[s.id+'-T'].state);});});
-  LVG.forEach(g=>{if(!g.lvf)return;addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(90,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} verholpen`,'warn');});});}
+  LVG.forEach(g=>{if(!g.lvf)return;g.lvf.disp=false;addTimer(rnd(2,5),()=>g.lvf&&callFrom(g,'lv'));addTimer(90,()=>{if(!g.lvf)return;g.lvf=null;g.outFrac=0;pushAlarm(`Storingsdienst (0800-nummer): LS-storing ${g.st.id} ${g.name} verholpen`,'warn');});});}
 // ---- automatisch opslaan: elke 2 minuten en bij het sluiten van de pagina
 setInterval(()=>{if(canSave()&&!SIM.paused)saveGame(true);},120000);
 addEventListener('beforeunload',()=>{if(canSave())saveGame(true);});
@@ -5829,7 +5834,7 @@ function renderLS(){renderLSTab();if(!lsOpen())return;const s=RING.stations.find
     return `<tr><td><b>G${j+1}</b><span>${g.name}</span>${g.lvf?.gasp?`<span class="bad">📶 last gasp: ${g.lvf.gn} meters zonder spanning</span>`:''}${g.nul&&(g.nul.gasp||g.nul.disp)?`<span class="bad">⚠ nulbreuk${g.nul.rep?` · reparatie tot ${fmtClock(g.nul.rep)}`:''}</span>`:''}</td><td class="pv">${g.cust?g.cust.toLocaleString('nl-NL'):'—'}</td><td class="pv">${Math.round((g.Pc||0)*1000)} kW${g.pv?`<span>zon ${Math.round(Math.max(0,-g.pv*profile('pv',hourOf()))*1000)} kW</span>`:''}</td>
       <td class="pv ${vcls(g)}"><span class="trl" data-trend="lu${g.id}" title="Trend van de spanning">${g.U?Math.round(g.U)+' V':'—'}</span>${(r=>r&&r[1]-r[0]>=2?`<span>meters ${r[0]}–${r[1]} V</span>`:'')(meterRange(g))}${g.pvTrip>SIM.t?'<span class="bad">omvormers uit</span>':''}</td>
       <td>${d.state?'<b style="color:var(--green)">IN</b>':'<b class="dl">UIT</b>'}${g.backfed&&s.gs?' <span class="warnc">◆</span>':''}</td>
-      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}${g.nul&&(g.nul.gasp||g.nul.safe)?(g.nul.disp?' <span class="warnc">spoedmonteur nulbreuk</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: nulbreuk (spoed)</button>`):''}${g.lvf?.gasp?(g.lvf.disp?' <span class="warnc">storingsmonteur onderweg</span>':` <button class="mini primary" data-lsf="${s.id}">Monteur: storing zoeken</button>`):''}</td></tr>`;}).join('');
+      <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${g.id}:${d.state?0:1}">Monteur: ${d.state?'UIT':'IN'}</button>`}${g.nul&&(g.nul.gasp||g.nul.safe)?(g.nul.disp?' <span class="warnc">spoedmonteur nulbreuk</span>':` <button class="mini primary" data-lsf="${g.id}">Monteur: nulbreuk (spoed)</button>`):''}${g.lvf?.gasp?(g.lvf.disp?' <span class="warnc">storingsmonteur onderweg</span>':` <button class="mini primary" data-lsf="${g.id}">Monteur: storing zoeken</button>`):''}</td></tr>`;}).join('');
   const links=LS_LINKS.filter(d=>D[d.a].bay===s.id||D[d.b].bay===s.id).map(d=>{const o=pend(o=>o.kind==='sw'&&o.args.id===d.id);
     return `<tr><td><b>${d.id}</b><span>${d.a} ↔ ${d.b}</span></td><td class="pv">${d.state?`${Math.round((d.load||0)*280)} / 280 kW`:'open'}</td>
       <td>${o?`<span class="warnc">monteur ${fmtClock(o.at)}</span>`:`<button class="mini" data-lsw="${d.id}:${d.state?0:1}">Monteur: ${d.state?'open':'dicht'}</button>`}</td></tr>`;}).join('');
@@ -7062,7 +7067,7 @@ function gisDrawExtra(g,cv){const s=TAB.zoom,now=performance.now();
 // ============================================================ updatecontrole in het hoofdmenu: is er op GitHub een nieuwere versie?
 // De build zet een vingerafdruk in BUILD_ID (tests/stamp.mjs) en houdt version.json bij met eerdere versies.
 // Staat onze versie bij de eerdere versies op GitHub, dan is er een update; staat hij er niet in, dan is het eigen (nieuwer) werk.
-const BUILD_ID='a81b06ba7e44';
+const BUILD_ID='b02510c8f3ca';
 const UPD_REPO='https://github.com/ProAdmin007/Onderstation-SIM-Pro';
 const UPD_URL='https://raw.githubusercontent.com/ProAdmin007/Onderstation-SIM-Pro/main/version.json';
 // toestand van de controle: idle, bezig, actueel, nieuw, eigen of fout
@@ -7550,7 +7555,9 @@ function meterTick(dm){nulTick(dm);LVG.forEach(g=>{const L=g.lvf;if(!L||L.theft|
 function meterFaults(add){nulFaults(add);LVG.forEach(g=>{const L=g.lvf;if(!L?.gasp||L.theft||knownOut(g))return;
   add('mg'+g.id,'warn',`LS-storing ${g.st.id} ${g.name}`,`📶 ${L.gn} slimme meters zonder spanning (last gasp)${L.disp?' · monteur onderweg':' · stuur een monteur (LS-venster, N)'}`,{tab:'L'},Math.round(g.cust*L.frac));});}
 // monteur sturen vanuit het LS-venster
-function meterDispatch(stId){const s=RING.stations.find(x=>x.id===stId);if(!s)return;if(nulDispatch(s,null))return;if(s.groups.some(g=>g.lvf?.disp))return deny('Er is al een monteur onderweg');dispatchLV(stId,null);}
+// id = een LS-groep (knop in het LS-venster) of een MS-station
+function meterDispatch(id){const g=LVG.find(x=>x.id===id),s=g?g.st:RING.stations.find(x=>x.id===id);if(!s)return;
+  if(g?.nul)return void nulDispatch(s,null,g);if(s.groups.some(x=>x.lvf?.disp))return deny('Er is al een monteur onderweg');dispatchLV(s.id,null);}
 // ---- meter uitlezen tijdens een telefoongesprek: welke spanning ziet de meter van de beller?
 function meterRead(c){const g=c.g,ms=meters(g);
   if(c.mi==null){const dead=g.lvf?ms.map((m,i)=>i).filter(i=>ms[i].f>1-g.lvf.frac):[];const bad=g.nul?ms.map((m,i)=>i).filter(i=>ms[i].f>g.nul.f0&&Math.abs(nulFactor(g,ms[i])-1)>0.15):[];c.mi=c.kind==='lv'&&dead.length?pick(dead):c.kind==='nul'&&bad.length?pick(bad):c.kind==='pv'?ms.length-1:Math.floor(Math.random()*ms.length);}
@@ -7684,7 +7691,7 @@ function backupData(){const data={};
   return {app:'OS Zuidwolde',kind:'backup',v:1,build:BUILD_ID,date:new Date().toISOString(),data};}
 // wat zit er in een back-up? (voor de melding)
 function backupSummary(data){const ks=Object.keys(data),n=re=>ks.filter(k=>re.test(k)).length;
-  const parts=[[n(/^osz-save(-|$)/),'opgeslagen spel','opgeslagen spellen'],[n(/^osz-best-/),'record','records'],[n(/^osz-(gfx|audio|mouse|automeet|coach|coachbox|sldz)$/),'instelling','instellingen']];
+  const parts=[[n(/^osz-save(-[123])?$/),'opgeslagen spel','opgeslagen spellen'],[n(/^osz-best-/),'record','records'],[n(/^osz-(gfx|audio|mouse|automeet|coach|coachbox|sldz)$/),'instelling','instellingen']];
   return parts.filter(p=>p[0]).map(([c,a,b])=>`${c} ${c===1?a:b}`).join(', ')||'geen gegevens';}
 function exportBackup(){const b=backupData(),d=new Date(),ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`os-zuidwolde-backup-${ymd}.json`;
@@ -7724,7 +7731,7 @@ function nulFault(force){const c=LVG.filter(g=>g.kind==='res'&&g.cust>1&&!g.lvf&
   g.nul={at:SIM.t,f0:rnd(0.25,0.55),k,gasp:0,disp:0,safe:0,arr:0,rep:0,dmg:0};GAME.stats.nul=(GAME.stats.nul||0)+1;
   addTimer(rnd(2,4),()=>nulLive(g)&&callFrom(g,'nul'));addTimer(rnd(6,9),()=>nulLive(g)&&callFrom(g,'nul'));return g;}
 // spoedmonteur: schakelt het LS-veld af, zoekt de breuk en repareert (geeft false als er op dit station geen nulbreuk is)
-function nulDispatch(s,c){const g=s.groups.find(x=>x.nul);if(!g)return false;if(g.nul.disp){deny('Er is al een monteur onderweg voor de nulbreuk');return true;}
+function nulDispatch(s,c,g=s.groups.find(x=>x.nul&&!x.nul.disp)){if(!g?.nul)return false;if(g.nul.disp){deny('Er is al een monteur onderweg voor de nulbreuk');return true;}
   g.nul.disp=SIM.t;g.nul.arr=SIM.t+rnd(10,15);
   pushAlarm(`Monteur met spoed naar ${s.id} ${s.name} voor een nulbreuk in ${g.id} (${g.name})${c?` (melding ${c.addr})`:''}`,'op');
   const v=VIEWS[s.id];if(v)crewDispatch({box:v.box,n:2,say:`Nulbreuk ${g.id}`,from:V3(s.pos[0]+6,0,s.pos[1]-8),until:()=>!g.nul});
@@ -7735,7 +7742,9 @@ function nulTick(dm){LVG.forEach(g=>{const N=g.nul;if(!N)return;const s=g.st;
       pushAlarm(`📶 Slimme meters ${s.id} ${g.name}: spanningen van ${r[0]} V tot ${r[1]} V door elkaar – vermoedelijk een NULBREUK. Spoed: laat LS-veld ${g.id} afschakelen of stuur direct een monteur (LS-venster, N)`,'crit');}}
   else if(!N.safe&&D[g.id].state===0){N.safe=SIM.t;if(SIM.t-N.at<=20)award(15,'Nulbreuk snel veilig gesteld');}
   // monteur ter plaatse: veld uit (als dat nog niet zo is) en repareren
-  if(N.arr&&SIM.t>=N.arr){N.arr=0;if(D[g.id].state===1)operate(g.id,0,{crew:true,radio:true});N.rep=SIM.t+rnd(30,45);
+  if(N.arr&&SIM.t>=N.arr){N.arr=0;N.safe||=SIM.t;if(D[g.id].state===1)operate(g.id,0,{crew:true,radio:true});
+    if(D[g.id].state===1){N.arr=SIM.t+10;N.safe=0;pushAlarm(`Monteur bij ${s.id}: kan LS-veld ${g.id} nu niet afschakelen – probeert het over 10 min opnieuw`,'warn');return;}
+    N.rep=SIM.t+rnd(30,45);
     pushAlarm(`Monteur bij ${s.id}: nulbreuk bevestigd in ${g.id} (${g.name}) – LS-veld uit, reparatie klaar rond ${fmtClock(N.rep)}`,'radio');}
   if(N.rep&&SIM.t>=N.rep){g.nul=null;GAME.stats.nulOk=(GAME.stats.nulOk||0)+1;award(N.dmg<8?50:N.dmg<20?30:10,'Nulbreuk hersteld');
     readyNotice(`Monteur bij ${s.id}: de nul in de LS-kabel ${g.id} (${g.name}) is hersteld – schakel het LS-veld weer in (LS-venster, N)`,null);return;}
@@ -7880,8 +7889,8 @@ function markTick(){SLD.rtuAny=RING.stations.some(rtuDown);RING.stations.forEach
 // ---- tekenen: badges bij gemarkeerde velden, vraagtekens en onbekende meetwaarden bij een RTU-storing
 function markRender(){const svg=$('#sld');if(!svg||!SW_TYPES||!D)return;
   for(const [id,els] of Object.entries(SLD.devs)){const d=D[id];if(!SW_TYPES.includes(d.type))continue;const m=markOf(id),unk=rtuDown(rtuStationOf(id)),key=(m||'')+(unk?'?':'');
-    els.forEach(el=>{el.classList.toggle('unk',unk);el.classList.toggle('marked',!!m);if(el.dataset.mk===key)return;el.dataset.mk=key;el.querySelector(':scope>.mkb')?.remove();if(!key)return;
-      let bb;try{bb=el.getBBox();}catch(e){return;}const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','mkb'+(m?' '+m:'')+(unk?' unkb':''));
+    els.forEach(el=>{el.classList.toggle('unk',unk);el.classList.toggle('marked',!!m);if(el.dataset.mk===key)return;el.querySelector(':scope>.mkb')?.remove();if(!key){el.dataset.mk='';return;}
+      let bb;try{bb=el.getBBox();}catch(e){return;}if(!bb.width&&!bb.height)return;el.dataset.mk=key;const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','mkb'+(m?' '+m:'')+(unk?' unkb':''));
       t.setAttribute('x',(bb.x+bb.width+1).toFixed(1));t.setAttribute('y',(bb.y+8).toFixed(1));t.textContent=(m?SCADA_MARKS[m].icon:'')+(unk?'?':'');el.appendChild(t);});}
   RING.stations.forEach(s=>{if(!rtuDown(s))return;setM('stp'+s.id,'? MW','unkm');setM('stu'+s.id,'? kV','unkm');setM('fi'+s.id,'');});}
 // ---- veldpaneel: markeerknoppen
@@ -7979,7 +7988,7 @@ else{renderMenu();$('#intro').classList.remove('hidden');controls.autoRotate=tru
 if(params.has('night'))updateSky(22);
 if(params.has('view')){const v=VIEWPOS[+params.get('view')];camera.position.copy(v[0]);controls.target.copy(v[1]);controls.autoRotate=false;controls.update();}
 
-window.OS={setMark,markOf,rtuFail,rtuDown,shownState,markBlock,markTick,TREND,trendDefs,trendKeyOf,trendTick,openTrend,closeTrend,trendOpen,trendSlope,trendEta,backupData,backupSummary,exportBackup,importBackupText,renderMenu,topoCompute,setTopo,TOPO_SRC,nulFault,nulDispatch,nulFactor,nulLive,meters,meterU,meterRead,meterFaults,meterRange,meterDispatch,lvBusU,EXPL,EXPL_ORDER,openExpl,closeExpl,explOpen,ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
+window.OS={openAssets,closeAssets,renderProg,renderLSTab,TR,refreshAll,setMark,markOf,rtuFail,rtuDown,shownState,markBlock,markTick,TREND,trendDefs,trendKeyOf,trendTick,openTrend,closeTrend,trendOpen,trendSlope,trendEta,backupData,backupSummary,exportBackup,importBackupText,renderMenu,topoCompute,setTopo,TOPO_SRC,nulFault,nulDispatch,nulFactor,nulLive,meters,meterU,meterRead,meterFaults,meterRange,meterDispatch,lvBusU,EXPL,EXPL_ORDER,openExpl,closeExpl,explOpen,ucSite,ucBuild,ucHouse,trenchMake,UC,ucReset,ucFindPlot,ucJump,ucAct,uc3Options,ucPeak,INTERIOR,interiorTick,CELLAR,cellarHole,stairAt,cellarOf,fpLevel,CELLAR_RECTS,SCREENS,drawRelay,flexCall,flexCancel,flexWarn,flexWant,planCut,FLEX_LEAD,demandAt,FLEXUI,lightsTick,setLR,setLock,lrPanel,lrBlock,RLY,relayReset,relayFill,RCAB,callMeppel,mpAllowed,MP_ACCESS,MEP_IDS,FX,fireSmoke,audioPause,MEPPEL,LS_ORDERS,refreshDevPanel,scadaReach,dcBurnt,LAMPS,updateSky,updateNPCs,updateStreetLights,DOORS,STEPS,floorAt,doorTick,pickAt,SVM,serverTick,setAutoMeet,measBlock,measVan,MEAS_VAN,coachRestore,coachReset,installUpdate,COACH,coachCards,setCoach,renderCoach,checkUpdate,UPD,BUILD_ID,GSV,gensetTick,gensetSpot,digStart,klicHit,digTick,digHit,MARKS,setSpeed,klicFocus,klicCard,klicCables,tabletHome,refreshInfo,XLAB,TRACES,cableDist,stationVisuals,cityRoute,CORDONS,inCordon,copperTheft,trafoFire,stationTick,stationBlock,stIsolated,stNeighborSwitches,STV,updateHUD,pushAlarm,FF,ffStart,ffStop,skipRain,openWT,closeWT,setRealWeather,autoWeather,pickWeather,wetNow,ALARM:()=>ALARM_CRIT,VANS,vanTick,crewDispatch,crewSpawn,routeAt,driveVehicle,walkActive:()=>WALK_ACTIVE,BUS,GARB,PARCEL,AMB,TRAIN,XING,HALTES,MARKET,FIG,CY,cityDay,marketOn,schoolBreak,cityTick,measDone,cableCard,isoSwitches,KLIC,klicNew,klicMark,klicHit,gisMeasure,gisMofReplace,faultOf,cableOf,cableRisk,DIGS,CABLES,GIS_NET,gisRoute,cableState,setXray,XRAY,TAB,openTablet,closeTablet,drawTablet,nearestCable,DYN,fpsTick,fireTick,WK,getWalkers:()=>WALKERS,getStrips:()=>WSTRIPS,fireStart,fireDouse,fireStop,GENSET,gsCap,SMALL,lvgLive,updateSmall,setMouseMode,getMouseMode:()=>MOUSE_MODE,cameraKeys,OVK,openPreview,closePreview,viewHour,getPreview:()=>PREVIEW,VIEWPOS,SITE,updateSites,SLD,activeFaults,renderFaults,reportPDF,listSaves,openSlots,closeSlots,SAVE_SLOTS,layoutCheck,LAYOUT,FREC,fltRec,openRec,closeRec,renderRec,selectivity,protSelect,feederT,incT,incOf,shortCircuit,EF,earthFault,efTick,efRails,efU0,railsCoupled,controls,tripBreaker,CONS,LS_LINKS,LS_ORDERS,GENSET,lsTick,lsOrder,lsSwitchOrder,lsExec,gsSend,gsOff,gsRestart,tapOrder,setEta,callPrio,lsAreas,PRIO,openLS,closeLS,renderLS,lvVolt,stationLoads,shedFactor,failP,manualP,phoneTick,refreshDevPanel,updateSLD,openKeys,closeKeys,KEY_HELP,RELAY_BAYS,relayTask,relayDue,relayDefect,initRelays,kitTests,kitMeasure,kitVerdict,kitRun,openKit,closeKit,saveGame,readSave,deleteSave,resumeGame,canSave,specOf,CABLE,soilT,FD,meppelFault,linkTick,tabAlarms,updateTabAlarms,renderTasks,INC,INCIDENTS,startIncident,endIncident,incidentTick,setTab,renderCables,GFX,setGfx,applyGfx,openSettings,closeSettings,WX_TYPES,renderer,scene,FIRE,CARS,updateWindows,updateLife,stationLive,cbMaintTask,worstCb,cond,breakerFails,CB_IDS,FLEX,setFlex,flexTick,congestion,openFlex,closeFlex,checkModel,homeBus,BUSES,SEL_BAYS,TORCH,setTorch,HO_POOL,handoverTick,REC,RP,startReplay,stopReplay,analyse,stationDamage,closeHandover,deviations,PHONE,lvFault,callFrom,phoneAnswer,dispatchLV,LVG,forecast,progAdvice,PROG,startTask:(k,...a)=>{TASK={relayTask,cbMaintTask,railTask,railBTask,stationTask,thermoTask,ringTask,feederTask,lineTask,reserveTask}[k](...a);TASK.i=0;TASK.code='WV-TEST';briefInit(TASK);renderTasks();},SIM,D,LESSONS,lessonGo,selectDevice,abortTask,railTask,stationTask,thermoTask,nearDev,VIEWS,PROT,setProt,openProt,closeProt,busFault,BUSF,RINGS,task:()=>TASK,briefSubmit,briefCheck,briefWatch,actKey,taskActs,crewNear,boxOf:id=>VIEWS[id]&&VIEWS[id].box,AudioSys,updateAudio,WX,setWeather,setSeason,SEASONS,ambient,enterKiosk,ROOMS,blockedAt,RING,NPCS,crewDispatch,ringFault,FP,enterFP,exitFP,pickCenter,camera,camInside,setRatio,setTab,GAME,MODES,applyMode,endGame,EN:()=>EN,FLOW,operate,tapStep,setAVR,resetLockout,toggleAR,regulate,computeFlows,randomEvent,lineFault,feederFault,trafoFault,offerTask,simStep,FEEDERS};
 const clock=new THREE.Clock();let hudT=0,skyT=0,progT=0;
 let liteAcc=0,shadowT=0,hudStep=4;
 // dieptebuffer: in het overzicht schuift de near-plane mee met de kijkafstand, zodat gevels op afstand niet flikkeren
